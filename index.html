@@ -1,0 +1,809 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Simulateur Chronobiologique - Décalage Horaire (Dr Stéphane Horman)</title>
+  <link rel="manifest" href="manifest.json">
+  <link rel="icon" type="image/png" href="icon.png">
+  <link rel="icon" type="image/svg+xml" href="icon.svg">
+  <meta name="theme-color" content="#dc2626">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="JetLag Horman">
+  <link rel="apple-touch-icon" href="icon.png">
+  <link rel="stylesheet" href="styles.css">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@600;700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+</head>
+<body>
+  <header class="app-header">
+    <div class="header-content">
+      <div class="doctor-badge" id="doctor-badge">
+        <div class="doctor-title" id="doctor-title-text">Dr HORMAN STEPHANE</div>
+        <div class="doctor-sub" id="doctor-sub-text">Rue Sainte-Anne 89 &bull; 6660 HOUFFALIZE &bull; Tél. 061/28.97.28</div>
+      </div>
+      <div class="app-title-block">
+        <h1 id="app-title">Chronobiologie & Décalage Horaire</h1>
+        <p class="subtitle" id="app-subtitle">Outil interactif d'explication : Rôle de la Lumière, du Creux Thermique (T<sub>min</sub>) et de la Mélatonine</p>
+      </div>
+      <div class="header-actions">
+        <!-- Sélecteur de Langues -->
+        <div class="lang-selector" id="lang-selector" title="Langue / Taal / Language">
+          <button class="lang-btn active" data-lang="fr" title="Français"><img src="flags/fr.svg" class="lang-flag-img" alt="FR"> FR</button>
+          <button class="lang-btn" data-lang="nl" title="Nederlands"><img src="flags/nl.svg" class="lang-flag-img" alt="NL"> NL</button>
+          <button class="lang-btn" data-lang="en" title="English"><img src="flags/gb.svg" class="lang-flag-img" alt="EN"> EN</button>
+        </div>
+
+        <button id="btn-toggle-style" class="btn btn-secondary" title="Basculer entre le Mode PC et le Mode Smartphone">
+          <span class="icon" id="style-icon">🖥️</span> <span id="style-text">Mode PC</span>
+        </button>
+        <button id="btn-print" class="btn btn-secondary" onclick="window.print()" title="Imprimer ou enregistrer en PDF">
+          <span class="icon">🖨️</span> <span id="btn-print-text">Imprimer</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="main-container">
+    <!-- Barre de Contrôles Supérieure -->
+    <section class="controls-bar is-collapsed" id="controls-bar">
+      <!-- Ligne principale (toujours visible) : Ligne 1, Ligne 2 et flèche d'agrandissement / réduction -->
+      <div class="controls-primary-row" id="controls-primary-row">
+        <div class="controls-primary-items">
+          <!-- Contrôle Fuseau 1 (Référence / Bel.) -->
+          <div class="control-group" id="group-tz1" title="Ligne 1 (Référence) : cliquer pour choisir le fuseau horaire">
+            <label for="name-tz1" class="group-label">
+              <span class="color-dot red-dot"></span> <span id="label-axis1">Ligne 1 (Référence) :</span>
+            </label>
+            <div class="tz1-controls">
+              <input type="text" id="name-tz1" value="Bel." class="tz-input" maxlength="24" title="Nom du fuseau de référence" readonly style="cursor: pointer;">
+              <button id="btn-tz1-lock" class="btn btn-step btn-lock" type="button" title="Ligne 1 verrouillée sur la Belgique (cliquer pour autoriser la modification)">
+                <span id="btn-tz1-lock-icon">🔒</span>
+              </button>
+              <button id="btn-open-tz1-modal" class="btn btn-sm btn-pick-tz" title="Choisir un fuseau ou une ville de départ dans la liste mondiale hors-ligne" type="button">
+                <span class="icon">🌍</span> <span id="btn-pick-tz1-text">Choisir fuseau...</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Contrôle Fuseau 2 (Destination / Can. - Décalable heure par heure) -->
+          <div class="control-group highlighted-group" id="group-tz2">
+            <label for="name-tz2" class="group-label">
+              <span class="color-dot red-dot"></span> <span id="label-axis2">Ligne 2 (Destination) :</span>
+            </label>
+            <div class="tz2-controls">
+              <input type="text" id="name-tz2" value="Can." class="tz-input" maxlength="24" title="Nom du fuseau de destination">
+              
+              <div class="step-controls" title="Décaler la 2ème ligne par pas de 30 minutes ou 1 heure">
+                <button id="btn-tz2-minus" class="btn btn-step" aria-label="Reculer d'une heure" title="Reculer d'une heure (-1h)">-1 h</button>
+                <button id="btn-tz2-minus-30" class="btn btn-step btn-step-half" aria-label="Reculer de 30 minutes" title="Reculer de 30 minutes vers l'ouest (-30m)">-30m</button>
+                <span id="tz2-offset-badge" class="offset-badge">-6 h</span>
+                <button id="btn-tz2-plus-30" class="btn btn-step btn-step-half" aria-label="Avancer de 30 minutes" title="Avancer de 30 minutes vers l'est (+30m)">+30m</button>
+                <button id="btn-tz2-plus" class="btn btn-step" aria-label="Avancer d'une heure" title="Avancer d'une heure (+1h)">+1 h</button>
+              </div>
+              <button id="btn-open-tz-modal" class="btn btn-sm btn-pick-tz" title="Choisir un fuseau ou une ville dans la liste mondiale hors-ligne" type="button">
+                <span class="icon">🌍</span> <span id="btn-pick-tz-text">Choisir fuseau...</span>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Flèche pour déplier (agrandir) ou limiter le cadre à la première ligne -->
+        <button id="btn-toggle-controls-extra" class="btn-toggle-controls" type="button" aria-expanded="false" aria-controls="controls-extra-rows" title="Afficher les réglages détaillés (Coucher, Réveil, Sommeil, Tmin, Vol)">
+          <svg class="toggle-arrow-icon" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <polyline points="6 9 12 15 18 9"></polyline>
+          </svg>
+        </button>
+      </div>
+
+      <!-- Lignes secondaires (masquables) : Coucher, Réveil, Sommeil, Tmin, Vol Aller/Retour -->
+      <div class="controls-extra-rows" id="controls-extra-rows">
+        <!-- Contrôle de l'heure de coucher habituelle -->
+        <div class="control-group bedtime-control-group" id="group-bedtime" title="Ajuster l'heure de coucher habituelle (par pas de 15 min)">
+          <label class="group-label">
+            <span class="color-dot" style="background-color: #6366f1;"></span> <span id="label-bedtime-ctrl">Coucher :</span>
+          </label>
+          <div class="step-controls">
+            <button id="btn-bedtime-earlier" class="btn btn-step btn-step-indigo" title="Avancer l'heure de coucher de 15 min (-15m)">-15m</button>
+            <span id="bedtime-hour-pill" class="offset-badge bedtime-offset-badge" style="min-width: 64px; color: #4338ca; font-weight: 700;">23:00</span>
+            <button id="btn-bedtime-later" class="btn btn-step btn-step-indigo" title="Retarder l'heure de coucher de 15 min (+15m)">+15m</button>
+          </div>
+        </div>
+
+        <!-- Contrôle de l'heure de réveil habituelle -->
+        <div class="control-group wake-control-group" id="group-wake" title="Ajuster l'heure de réveil habituelle (détermine le calage du sommeil)">
+          <label class="group-label">
+            <span class="color-dot" style="background-color: #d97706;"></span> <span id="label-wake-ctrl">Réveil :</span>
+          </label>
+          <div class="step-controls">
+            <button id="btn-wake-earlier" class="btn btn-step btn-step-amber" title="Avancer l'heure de réveil de 15 min (-15m)">-15m</button>
+            <span id="wake-hour-pill" class="offset-badge wake-offset-badge" style="min-width: 64px; color: #b45309; font-weight: 700;">08:00</span>
+            <button id="btn-wake-later" class="btn btn-step btn-step-amber" title="Retarder l'heure de réveil de 15 min (+15m)">+15m</button>
+          </div>
+        </div>
+
+        <!-- Contrôle de la durée du sommeil (de 5h à 12h) -->
+        <div class="control-group sleep-extend-group" title="Ajuster la durée du sommeil (entre 5h et 12h par pas de 15 min)">
+          <label class="group-label">
+            <span class="color-dot" style="background-color: #2563eb;"></span> <span id="label-sleep-ctrl">Sommeil (5h à 12h) :</span>
+          </label>
+          <div class="step-controls">
+            <button id="btn-sleep-earlier" class="btn btn-step" title="Diminuer la durée du sommeil de 15 min (-15m)">-15m</button>
+            <span id="sleep-duration-pill" class="offset-badge" style="color: #1e40af; min-width: 64px;">9h00</span>
+            <button id="btn-sleep-later" class="btn btn-step" title="Augmenter la durée du sommeil de 15 min (+15m)">+15m</button>
+          </div>
+        </div>
+
+        <!-- Contrôle de décalage de Tmin (±2h par pas de 15 min) -->
+        <div class="control-group tmin-control-group" id="group-tmin" title="Ajuster l'heure du creux thermique Tmin (±2h par pas de 15 min)">
+          <label class="group-label">
+            <span class="color-dot green-dot"></span> <span id="label-tmin-ctrl">T<sub>min</sub> (±2h par 15m) :</span>
+          </label>
+          <div class="step-controls">
+            <button id="btn-tmin-minus" class="btn btn-step btn-step-green" title="Avancer Tmin de 15 min (creux thermique plus précoce)">-15m</button>
+            <span id="tmin-shift-badge" class="offset-badge tmin-offset-badge" style="min-width: 104px;">06:00 (-2h00)</span>
+            <button id="btn-tmin-plus" class="btn btn-step btn-step-green" title="Retarder Tmin de 15 min (creux thermique plus tardif)">+15m</button>
+          </div>
+        </div>
+
+        <!-- Bouton d'inversion des lignes pour le vol retour -->
+        <div class="control-group flight-swap-group" title="Inverser les lignes 1 et 2 pour simuler le vol retour">
+          <button id="btn-swap-lines" class="btn btn-swap" title="Inverser départ et destination">
+            <span class="icon">🔄</span> <span id="swap-btn-text">Vol Retour (Inverser)</span>
+          </button>
+          <span id="flight-direction-badge" class="flight-badge">Aller : Bel. ➔ Can. (-6h)</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- Zone Graphique Interactive Principale -->
+    <section class="stage-container" id="stage-container">
+      <div class="stage-instructions">
+        <div class="module-quick-nav">
+          <button id="btn-module-minus" class="btn btn-sm" title="Déplacer le sommeil de 30 minutes vers la gauche (-30m)">-30m</button>
+          <button id="btn-snap-tz1" class="btn btn-sm btn-action active" title="Caler le sommeil sur l'heure habituelle de la Ligne 1">Ligne 1</button>
+          <button id="btn-snap-tz2" class="btn btn-sm btn-action" title="Caler le sommeil sur l'heure habituelle de la Ligne 2">Ligne 2</button>
+          <button id="btn-module-plus" class="btn btn-sm" title="Déplacer le sommeil de 30 minutes vers la droite (+30m)">+30m</button>
+        </div>
+        <!-- Décalage des axes de ±6h (jusqu'à 3 fois de chaque côté) + Retour départ -->
+        <div class="timeline-shift-controls" id="timeline-shift-controls">
+          <button id="btn-shift-axis-left" class="btn-shift-arrow" type="button" title="Décaler de 6h vers la gauche (affiche 6h plus tôt à gauche)" aria-label="Décaler les axes de 6h vers la gauche">
+            <svg viewBox="0 0 60 28" width="52" height="26" aria-hidden="true">
+              <path d="M 16 2 L 2 14 L 16 26 L 16 22 L 57 22 Q 59 22 59 20 L 59 8 Q 59 6 57 6 L 16 6 Z" fill="currentColor" />
+              <text id="shift-left-label" x="35" y="18.5" text-anchor="middle" fill="#ffffff" font-family="'Inter', sans-serif" font-size="12.5" font-weight="800">6h</text>
+            </svg>
+          </button>
+          <button id="btn-shift-axis-reset" class="btn-shift-reset" type="button" title="Revenir à la position de départ des axes (12h)" aria-label="Réinitialiser la position des axes">
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M21 12a9 9 0 1 1-2.64-6.36" />
+              <polyline points="21 3 21 9 15 9" />
+            </svg>
+          </button>
+          <button id="btn-shift-axis-right" class="btn-shift-arrow" type="button" title="Décaler de 6h vers la droite (affiche 6h plus tard à droite)" aria-label="Décaler les axes de 6h vers la droite">
+            <svg viewBox="0 0 60 28" width="52" height="26" aria-hidden="true">
+              <path d="M 44 2 L 58 14 L 44 26 L 44 22 L 3 22 Q 1 22 1 20 L 1 8 Q 1 6 3 6 L 44 6 Z" fill="currentColor" />
+              <text id="shift-right-label" x="25" y="18.5" text-anchor="middle" fill="#ffffff" font-family="'Inter', sans-serif" font-size="12.5" font-weight="800">6h</text>
+            </svg>
+          </button>
+        </div>
+        <!-- Bande nuit solaire (lever/coucher du soleil) & sélecteur de date rapide -->
+        <div class="solar-date-controls" id="solar-date-controls">
+          <button id="btn-toggle-night-bands" class="btn btn-sm btn-night-toggle active" type="button" title="Afficher / masquer la bande sombre de nuit (lever et coucher du soleil)" aria-pressed="true" aria-label="Afficher ou masquer la période de nuit solaire">
+            <span class="night-toggle-icon" aria-hidden="true">🌙</span>
+            <span class="night-toggle-switch" aria-hidden="true"><span class="night-toggle-thumb"></span></span>
+          </button>
+          <div class="graph-date-wrapper">
+            <button id="btn-graph-date" class="btn btn-sm btn-graph-date" type="button" title="Cliquer pour changer la date (calcul jour/nuit et heure d'été/hiver). Double-cliquer pour revenir à aujourd'hui.">
+              <span class="graph-date-icon" aria-hidden="true">📅</span>
+              <span id="graph-date-text">--/--/----</span>
+            </button>
+            <input type="date" id="graph-date-input" class="graph-date-hidden-input" aria-label="Date du voyage" tabindex="-1" />
+          </div>
+        </div>
+        <!-- Contrôles de Zoom et Plein Écran pour mobile et grand écran -->
+        <div class="graph-zoom-controls" id="graph-zoom-controls">
+          <button id="btn-zoom-out" class="btn btn-sm btn-zoom" title="Zoom arrière / Dézoomer" aria-label="Zoom arrière">−</button>
+          <button id="btn-zoom-reset" class="btn btn-sm btn-zoom" title="Ajuster / Réinitialiser le zoom" aria-label="Ajuster"><span id="zoom-level-text">100%</span></button>
+          <button id="btn-zoom-in" class="btn btn-sm btn-zoom" title="Zoom avant / Agrandir" aria-label="Zoom avant">+</button>
+          <button id="btn-fullscreen" class="btn btn-sm btn-zoom" title="Plein écran (Paysage)" aria-label="Plein écran"><span id="fullscreen-icon">⛶</span></button>
+        </div>
+      </div>
+
+      <!-- Le SVG Interactif contenant les lignes et le module mobile -->
+      <div class="svg-viewport" id="svg-viewport">
+        <svg id="diagram-svg" viewBox="0 0 1400 625" preserveAspectRatio="xMidYMid meet" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <!-- Motif de hachures diagonales pour le module de sommeil -->
+            <pattern id="diagonalHatch" width="12" height="12" patternTransform="rotate(45 0 0)" patternUnits="userSpaceOnUse">
+              <line x1="0" y1="0" x2="0" y2="12" stroke="#4b5563" stroke-width="1.6" />
+            </pattern>
+
+            <!-- Motif de hachures accentuées pour style manuscrit / Mode PC -->
+            <pattern id="paperHatch" width="10" height="10" patternTransform="rotate(52 0 0)" patternUnits="userSpaceOnUse">
+              <line x1="0" y1="0" x2="0" y2="10" stroke="#1f2937" stroke-width="1.8" stroke-dasharray="8 0.5" />
+            </pattern>
+
+            <!-- Motif de hachures renforcées pour Mode Smartphone (haute lisibilité) -->
+            <pattern id="smartphoneHatch" width="12" height="12" patternTransform="rotate(45 0 0)" patternUnits="userSpaceOnUse">
+              <line x1="0" y1="0" x2="0" y2="12" stroke="#0f172a" stroke-width="2.4" />
+            </pattern>
+
+            <!-- Marqueurs de flèche pour les directions d'avance et de retard de phase -->
+            <marker id="arrow-right" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+              <path d="M 2 1 L 8 5 L 2 9 z" fill="#111827" />
+            </marker>
+            <marker id="arrow-melatonin" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+              <path d="M 2 1 L 8 5 L 2 9 z" fill="#1d4ed8" />
+            </marker>
+
+            <!-- Filtre d'ombre pour l'effet pièce découpée en papier du module mobile (Mode PC) -->
+            <filter id="paper-shadow" x="-5%" y="-5%" width="112%" height="114%">
+              <feDropShadow dx="3" dy="5" stdDeviation="5" flood-color="#000000" flood-opacity="0.22" />
+            </filter>
+
+            <!-- Filtre d'ombre renforcé pour le Mode Smartphone (détachement fort du module mobile) -->
+            <filter id="smartphone-shadow" x="-8%" y="-8%" width="118%" height="120%">
+              <feDropShadow dx="2" dy="6" stdDeviation="6" flood-color="#0f172a" flood-opacity="0.32" />
+            </filter>
+            
+            <filter id="subtle-shadow" x="-2%" y="-2%" width="105%" height="108%">
+              <feDropShadow dx="1" dy="2" stdDeviation="2" flood-color="#000000" flood-opacity="0.12" />
+            </filter>
+
+            <clipPath id="timeline-area-clip">
+              <rect x="62" y="0" width="1320" height="625" />
+            </clipPath>
+          </defs>
+
+          <!-- Arrière-plan du canevas -->
+          <rect id="canvas-bg" x="0" y="0" width="1400" height="625" fill="#ffffff" />
+
+          <!-- Bandes sombres de nuit astronomique (en arrière-plan des chiffres d'heures, ne masque rien) -->
+          <g id="axis-night-bands-group"></g>
+          
+          <!-- Lignes de repères verticaux reliant Fuseau 1 et Fuseau 2 (générées dynamiquement) -->
+          <g id="vertical-connectors-group"></g>
+
+          <!-- Axe 1 : Fuseau horaire de référence (Départ) en rouge - MODIFIABLE AU CLIC -->
+          <g id="axis1-group">
+            <line id="axis1-line" x1="80" y1="130" x2="1350" y2="130" stroke="#dc2626" stroke-width="2.5" />
+            
+            <!-- Cadenas de verrouillage de la ligne 1 (Référence) : compact à hauteur de la ligne 1 (Y=130) -->
+            <g id="axis1-lock-group" class="axis-lock-group" cursor="pointer" role="button" tabindex="0">
+              <title id="axis1-lock-title">Ligne 1 verrouillée sur la Belgique (cliquer pour autoriser la modification)</title>
+              <rect id="axis1-lock-bg" x="20" y="112" width="36" height="36" rx="8" fill="#fee2e2" opacity="0.6" stroke="#fca5a5" stroke-width="1" />
+              <g id="axis1-lock-icon" transform="translate(38, 130)">
+                <path id="axis1-lock-shackle" d="M -4.2 0 L -4.2 -6.5 A 4.2 4.2 0 0 1 4.2 -6.5 L 4.2 0" fill="none" stroke="#dc2626" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" />
+                <rect id="axis1-lock-body" x="-8" y="-1" width="16" height="12" rx="2.5" fill="#dc2626" />
+                <circle cx="0" cy="3.5" r="1.5" fill="#fee2e2" />
+                <polygon points="-0.9,3.5 0.9,3.5 1.2,7.2 -1.2,7.2" fill="#fee2e2" />
+              </g>
+            </g>
+
+            <!-- Label du fuseau 'Bel.' monté AU-DESSUS de la ligne et des chiffres, aligné à GAUCHE -->
+            <g id="axis1-label-group" cursor="pointer" title="Cliquer pour choisir le pays ou la ville de référence">
+              <rect id="axis1-label-bg" x="20" y="62" width="70" height="36" rx="8" fill="#fee2e2" opacity="0.6" stroke="#fca5a5" stroke-width="1" />
+              <text id="axis1-label" x="28" y="88" font-family="'Caveat', 'Segoe UI', cursive, sans-serif" font-size="28" font-weight="700" fill="#dc2626" text-anchor="start">Bel.</text>
+              <text id="axis1-label-pencil" x="80" y="80" font-size="12" fill="#991b1b">✏️</text>
+            </g>
+
+            <g id="axis1-ticks"></g>
+          </g>
+
+          <!-- Axe 2 : Fuseau horaire destination (Can.) en rouge, GLISSABLE par pas de 1h -->
+          <g id="axis2-group" class="draggable-axis" cursor="ew-resize">
+            <!-- Zone tactile élargie pour attraper facilement la ligne -->
+            <rect id="axis2-hitbox" x="40" y="480" width="1320" height="80" fill="transparent">
+              <title id="axis2-solar-title"></title>
+            </rect>
+            <line id="axis2-line" x1="80" y1="520" x2="1350" y2="520" stroke="#dc2626" stroke-width="2.5" />
+            
+            <!-- Cadenas de verrouillage de la ligne inférieure (Axe 2) : compact à hauteur de la ligne 2 (Y=520) -->
+            <g id="axis2-lock-group" class="axis-lock-group" cursor="pointer" role="button" tabindex="0">
+              <title id="axis2-lock-title">Glissement tactile verrouillé (cliquer pour autoriser le glissement de la ligne)</title>
+              <rect id="axis2-lock-bg" x="20" y="502" width="36" height="36" rx="8" fill="#fee2e2" opacity="0.6" stroke="#fca5a5" stroke-width="1" />
+              <g id="axis2-lock-icon" transform="translate(38, 520)">
+                <!-- Anse du cadenas (Shackle) -->
+                <path id="axis2-lock-shackle" d="M -4.2 0 L -4.2 -6.5 A 4.2 4.2 0 0 1 4.2 -6.5 L 4.2 0" fill="none" stroke="#dc2626" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" />
+                <!-- Corps du cadenas (Body) -->
+                <rect id="axis2-lock-body" x="-8" y="-1" width="16" height="12" rx="2.5" fill="#dc2626" />
+                <!-- Trou de serrure (Keyhole) -->
+                <circle cx="0" cy="3.5" r="1.5" fill="#fee2e2" />
+                <polygon points="-0.9,3.5 0.9,3.5 1.2,7.2 -1.2,7.2" fill="#fee2e2" />
+              </g>
+            </g>
+
+            <!-- Label du fuseau 'Can.' descendu EN DESSOUS de la ligne et des chiffres, aligné à GAUCHE -->
+            <g id="axis2-label-group" cursor="pointer" title="Cliquer pour choisir le pays ou la ville de destination">
+              <rect id="axis2-label-bg" x="20" y="570" width="70" height="36" rx="8" fill="#fee2e2" opacity="0.6" stroke="#fca5a5" stroke-width="1" />
+              <text id="axis2-label" x="28" y="596" font-family="'Caveat', 'Segoe UI', cursive, sans-serif" font-size="28" font-weight="700" fill="#dc2626" text-anchor="start">Can.</text>
+              <text id="axis2-label-pencil" x="80" y="588" font-size="12" fill="#991b1b">✏️</text>
+            </g>
+
+            <g id="axis2-ticks"></g>
+
+            <!-- Poignée indicatrice de glissement pour la ligne inférieure -->
+            <g id="axis2-drag-handle" transform="translate(620, 508)">
+              <rect x="0" y="0" width="160" height="24" rx="12" fill="#fee2e2" stroke="#dc2626" stroke-width="1.5" />
+              <text id="axis2-drag-handle-text" x="80" y="16" font-family="'Inter', sans-serif" font-size="11" font-weight="700" fill="#991b1b" text-anchor="middle">🔒 Ligne verrouillée</text>
+            </g>
+          </g>
+
+          <!-- LE MODULE MOBILE HACHURÉ (Pièce découpée contenant Sommeil, Ligne Verte Température Tmin, Ligne Noire Lumière, Mélatonine) -->
+          <g id="circadian-clip-wrapper" clip-path="url(#timeline-area-clip)">
+          <g id="circadian-module" class="draggable-module" filter="url(#paper-shadow)">
+            
+            <!-- Contour de la pièce de papier découpée (forme polygonale fidèle à celle découpée aux ciseaux par le Dr) -->
+            <path id="module-paper-base" d="M 0,20 L 400,20 L 400,430 L 0,430 Z" fill="#ffffff" stroke="#9ca3af" stroke-width="1.2" />
+
+            <!-- Zone de sommeil HACHURÉE -->
+            <path id="module-sleep-zone" d="M 40,20 L 320,20 L 320,390 L 40,390 Z" fill="url(#diagonalHatch)" stroke="#374151" stroke-width="1.5" />
+
+            <!-- Curseur ROUGE de l'heure de coucher : permet de déplacer le coucher sans changer le réveil -->
+            <g id="bedtime-handle" class="resize-handle" cursor="ew-resize" title="Curseur Coucher : glisser pour modifier l'heure de coucher (sans changer l'heure de réveil)">
+              <rect id="bedtime-handle-hitbox" x="-24" y="365" width="48" height="75" fill="transparent" />
+              <line id="bedtime-handle-bar" x1="0" y1="390" x2="0" y2="425" stroke="#dc2626" stroke-width="3" stroke-linecap="round" />
+              <circle id="bedtime-handle-knob" cx="0" cy="425" r="8.5" fill="#dc2626" stroke="#ffffff" stroke-width="2" />
+            </g>
+
+            <!-- Curseur BLEU de l'heure de réveil : permet d'ajuster l'heure de réveil sans changer le coucher -->
+            <g id="sleep-left-handle" class="resize-handle" cursor="ew-resize" title="Curseur Réveil : glisser pour ajuster l'heure de réveil (sans changer l'heure de coucher)">
+              <rect id="sleep-left-handle-hitbox" x="-24" y="365" width="48" height="75" fill="transparent" />
+              <line id="sleep-left-handle-bar" x1="0" y1="390" x2="0" y2="425" stroke="#2563eb" stroke-width="3" stroke-linecap="round" />
+              <circle id="sleep-left-handle-knob" cx="0" cy="425" r="8.5" fill="#2563eb" stroke="#ffffff" stroke-width="2" />
+            </g>
+
+            <!-- Badge central indiquant la DURÉE TOTALE DE LA NUIT -->
+            <g id="sleep-duration-badge" transform="translate(180, 36)">
+              <rect id="sleep-duration-bg" x="-52" y="-12" width="104" height="24" rx="12" fill="#1e40af" opacity="0.92" />
+              <text id="sleep-duration-text" x="0" y="4" font-family="'Inter', sans-serif" font-size="12" font-weight="700" fill="#ffffff" text-anchor="middle">Nuit : 9h00</text>
+            </g>
+
+            <!-- Annotation "Mélatonine" & COURBE DE RÉPONSE DE PHASE (PRC) À LA MÉLATONINE (Bleu) -->
+            <g id="module-melatonin-group">
+              <!-- Tracé continu (Avance de phase) de la courbe PRC à la mélatonine -->
+              <path id="melatonin-prc-curve" class="melatonin-prc-path" d="" fill="none" stroke="#2563eb" stroke-width="2.6" stroke-linecap="round" />
+
+              <!-- Tracé pointillé (Retard de phase) à partir du coucher jusqu'à 3h après le réveil -->
+              <path id="melatonin-prc-delay-curve" class="melatonin-prc-path" d="" fill="none" stroke="#2563eb" stroke-width="2.6" stroke-dasharray="6 5" stroke-linecap="round" />
+              
+              <!-- Marqueur du point d'effet maximal de la prise de mélatonine (Avance de phase max vers 18h) -->
+              <circle id="melatonin-peak-glow" cx="0" cy="0" r="10" fill="#3b82f6" opacity="0.3" />
+              <circle id="melatonin-peak-point" cx="0" cy="0" r="5.5" fill="#2563eb" stroke="#ffffff" stroke-width="2" />
+              
+              <!-- Badge annotant le pic d'effet maximal (remonté au niveau de la durée de la nuit) -->
+              <g id="melatonin-peak-badge" transform="translate(0, 36)">
+                <rect id="melatonin-peak-bg" x="-88" y="-12" width="176" height="24" rx="5" fill="#1e40af" opacity="0.92" />
+                <text id="melatonin-peak-text" x="0" y="4" font-family="'Inter', sans-serif" font-size="12" font-weight="700" fill="#ffffff" text-anchor="middle">Effet max mélatonine (+Avance)</text>
+              </g>
+
+              <!-- Flèche droite horizontale dirigée vers la gauche et mot Mélatonine (descendus sous les cadres) -->
+              <line id="melatonin-horizontal-line" x1="130" y1="92" x2="60" y2="92" stroke="#1d4ed8" stroke-width="2.5" marker-end="url(#arrow-melatonin)" />
+              <text id="melatonin-text" x="95" y="78" font-family="'Caveat', cursive, sans-serif" font-size="24" font-weight="700" fill="#1d4ed8" text-anchor="middle">Mélatonine</text>
+
+              <!-- Flèche bleue pointillée vers la droite et texte 'Retard' (sans cadre, décalée à droite) -->
+              <g id="melatonin-delay-arrow-group" style="pointer-events: none;">
+                <text id="melatonin-delay-text" x="42" y="76" font-family="'Caveat', cursive, sans-serif" font-size="24" font-weight="700" fill="#1d4ed8" text-anchor="middle">Retard</text>
+                <line id="melatonin-delay-line" x1="10" y1="90" x2="74" y2="90" stroke="#1d4ed8" stroke-width="2.5" stroke-dasharray="5 4" marker-end="url(#arrow-melatonin)" />
+              </g>
+            </g>
+
+            <!-- LIGNE VERTE : Température corporelle circadienne avec le point Tmin -->
+            <g id="module-temp-group">
+              <!-- Tracé de la courbe de température (vert) -->
+              <path id="temp-curve" d="" fill="none" stroke="#059669" stroke-width="3.5" stroke-linecap="round" />
+              
+              <!-- Point Tmin (creux thermique) -->
+              <circle id="tmin-point" cx="190" cy="360" r="6" fill="#059669" stroke="#ffffff" stroke-width="2" />
+              
+              <!-- Repère vertical en pointillés partant de Tmin jusqu'à l'axe -->
+              <line id="tmin-vertical-line" x1="190" y1="360" x2="190" y2="390" stroke="#059669" stroke-width="1.8" stroke-dasharray="3 3" />
+              
+              <!-- Label Tmin -->
+              <text id="tmin-label" x="190" y="388" font-family="'Inter', 'Segoe UI', sans-serif" font-size="16" font-weight="800" fill="#047857" text-anchor="middle">Tmin</text>
+              <text id="tmin-sub-text" x="190" y="404" font-family="'Inter', sans-serif" font-size="11" font-weight="600" fill="#065f46" text-anchor="middle">(Creux thermique)</text>
+
+              <text id="temp-label-text" x="325" y="240" font-family="'Caveat', cursive, sans-serif" font-size="21" font-weight="700" fill="#059669">Température corporelle</text>
+            </g>
+
+            <!-- Poignée interactive de réglage de Tmin : BARRE ET POINT VERT SOUS LA LIGNE ROUGE (±2h par pas de 15 min) -->
+            <g id="tmin-handle" class="resize-handle" cursor="ew-resize" title="Glisser pour ajuster Tmin (±2h par pas de 15 min)">
+              <rect id="tmin-handle-hitbox" x="-24" y="365" width="48" height="75" fill="transparent" />
+              <line id="tmin-handle-bar" x1="0" y1="390" x2="0" y2="425" stroke="#059669" stroke-width="3" stroke-linecap="round" />
+              <circle id="tmin-handle-knob" cx="0" cy="425" r="8" fill="#059669" stroke="#ffffff" stroke-width="2" />
+            </g>
+
+            <!-- LIGNE NOIRE : Intensité d'influence de la source lumineuse (Courbe de Réponse de Phase) -->
+            <g id="module-light-group">
+              <!-- Tracé triangulaire / biphasique d'influence de la lumière -->
+              <path id="light-curve" d="" fill="none" stroke="#111827" stroke-width="3" stroke-linecap="round" />
+              
+              <!-- LIGNE ROUGE IRRÉGULIÈRE / DISCONTINUE SUR LE SOMMET DU TRIANGLE NOIR (±1 heure de part et d'autre) -->
+              <path id="red-irregular-apex-line" d="" fill="none" stroke="#dc2626" stroke-width="2.6" stroke-linecap="round" />
+
+              <!-- Flèche horizontale gauche : RETARD DE PHASE (au bout et vers l'intérieur / Tmin ->) -->
+              <line id="arrow-delay-line" x1="120" y1="225" x2="205" y2="225" stroke="#111827" stroke-width="2.5" marker-end="url(#arrow-right)" />
+              <text id="delay-text" x="160" y="248" font-family="'Caveat', cursive, sans-serif" font-size="21" font-weight="700" fill="#111827" text-anchor="middle">Retard de phase</text>
+
+              <!-- Mention "Lumière" manuscrite décalée sur la partie gauche du graphe, à hauteur des flèches -->
+              <text id="light-text" x="220" y="225" font-family="'Caveat', cursive, sans-serif" font-size="26" font-weight="700" fill="#111827" text-anchor="middle" dominant-baseline="central">Lumière</text>
+
+              <!-- Flèche horizontale droite : AVANCE DE PHASE (dirigée vers la gauche <-, triangle sur l'extrémité gauche) -->
+              <line id="arrow-advance-line" x1="360" y1="225" x2="275" y2="225" stroke="#111827" stroke-width="2.5" marker-end="url(#arrow-right)" />
+              <text id="advance-text" x="315" y="248" font-family="'Caveat', cursive, sans-serif" font-size="21" font-weight="700" fill="#111827" text-anchor="middle">Avance de phase</text>
+            </g>
+
+            <!-- Poignée / Curseur visuel de glissement pour indiquer la manipulabilité -->
+            <g id="drag-handle" transform="translate(170, 5)" cursor="grab" title="Glisser pour déplacer l'ensemble de l'horloge">
+              <rect x="0" y="0" width="60" height="12" rx="6" fill="#e5e7eb" stroke="#9ca3af" stroke-width="1" />
+              <line x1="20" y1="6" x2="40" y2="6" stroke="#6b7280" stroke-width="2" stroke-linecap="round" />
+            </g>
+
+            <!-- BADGES DES 4 HEURES (HAUT/BAS, ENDORMISSEMENT/RÉVEIL) RELIÉES AUX LIGNES DU TEMPS -->
+            <!-- 1. HAUT - GAUCHE : Endormissement (Ligne 1) -->
+            <g id="badge-top-bedtime" class="time-corner-badge" transform="translate(40, -10)" cursor="ew-resize" title="Coucher habituel Ligne 1 : glisser pour ajuster le coucher">
+              <rect x="-28" y="-14" width="56" height="18" rx="4" fill="#dc2626" />
+              <text id="val-top-bedtime" x="0" y="-1" font-family="'JetBrains Mono', monospace" font-size="11" font-weight="700" fill="#ffffff" text-anchor="middle">23:00</text>
+            </g>
+            <!-- 2. HAUT - DROITE : Réveil (Ligne 1) -->
+            <g id="badge-top-wake" class="time-corner-badge" transform="translate(320, -10)" cursor="ew-resize" title="Réveil habituel Ligne 1 : glisser pour ajuster le réveil">
+              <rect x="-28" y="-14" width="56" height="18" rx="4" fill="#dc2626" />
+              <text id="val-top-wake" x="0" y="-1" font-family="'JetBrains Mono', monospace" font-size="11" font-weight="700" fill="#ffffff" text-anchor="middle">08:00</text>
+            </g>
+            <!-- 3. BAS - GAUCHE : Endormissement (Ligne 2) -->
+            <g id="badge-bottom-bedtime" class="time-corner-badge" transform="translate(40, 400)" cursor="ew-resize" title="Coucher équivalent Ligne 2 : glisser pour ajuster le coucher">
+              <rect x="-28" y="2" width="56" height="18" rx="4" fill="#dc2626" />
+              <text id="val-bottom-bedtime" x="0" y="15" font-family="'JetBrains Mono', monospace" font-size="11" font-weight="700" fill="#ffffff" text-anchor="middle">17:00</text>
+            </g>
+            <!-- 4. BAS - DROITE : Réveil (Ligne 2) -->
+            <g id="badge-bottom-wake" class="time-corner-badge" transform="translate(320, 400)" cursor="ew-resize" title="Réveil équivalent Ligne 2 : glisser pour ajuster le réveil">
+              <rect x="-28" y="2" width="56" height="18" rx="4" fill="#dc2626" />
+              <text id="val-bottom-wake" x="0" y="15" font-family="'JetBrains Mono', monospace" font-size="11" font-weight="700" fill="#ffffff" text-anchor="middle">02:00</text>
+            </g>
+
+            <!-- Marqueurs d'heures discrets aux extrémités du sommeil sur le module -->
+            <text id="sleep-start-label" x="40" y="420" font-family="'Inter', -apple-system, sans-serif" font-size="12" font-weight="600" fill="#374151" text-anchor="end" cursor="ew-resize" title="Coucher : glisser pour ajuster l'heure de coucher">Coucher</text>
+            <text id="sleep-end-label" x="320" y="420" font-family="'Inter', -apple-system, sans-serif" font-size="12" font-weight="600" fill="#374151" text-anchor="start" cursor="ew-resize" title="Réveil : glisser pour ajuster l'heure de réveil">Réveil</text>
+          </g>
+          </g>
+
+          <!-- Curseur vertical de l'heure observée (repère mobile bleu se déplaçant par pas de 15 minutes) -->
+          <g id="time-inspector-group" class="time-inspector-group" transform="translate(700, 0)" style="cursor: ew-resize;" title="Glisser pour inspecter l'heure (pas de 15 minutes)">
+            <line id="time-inspector-hitbox" x1="0" y1="65" x2="0" y2="585" stroke="transparent" stroke-width="44" style="cursor: ew-resize; pointer-events: all;" />
+            <line x1="0" y1="90" x2="0" y2="560" stroke="#3b82f6" stroke-width="2" stroke-dasharray="5 3" />
+            <polygon points="-8,90 8,90 0,102" fill="#3b82f6" />
+            <polygon points="-8,560 8,560 0,548" fill="#3b82f6" />
+            <rect x="-42" y="65" width="84" height="22" rx="4" fill="#3b82f6" />
+            <text id="inspector-tz1-time" x="0" y="80" font-family="'JetBrains Mono', monospace" font-size="12" font-weight="700" fill="#ffffff" text-anchor="middle">12:00</text>
+            <rect x="-42" y="565" width="84" height="22" rx="4" fill="#3b82f6" />
+            <text id="inspector-tz2-time" x="0" y="580" font-family="'JetBrains Mono', monospace" font-size="12" font-weight="700" fill="#ffffff" text-anchor="middle">06:00</text>
+          </g>
+        </svg>
+      </div>
+
+      <!-- Barre de défilement horizontale tactile haute sensibilité (visible uniquement si le graphe déborde horizontalement) -->
+      <div class="svg-hscroll-container" id="svg-hscroll-container" role="scrollbar" aria-controls="svg-viewport" aria-orientation="horizontal" aria-label="Déplacer le graphique horizontalement" style="display: none;">
+        <div class="svg-hscroll-track" id="svg-hscroll-track">
+          <div class="svg-hscroll-thumb" id="svg-hscroll-thumb">
+            <span class="svg-hscroll-grip" aria-hidden="true"></span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Pavé de Navigation / Mini-Joystick pour mobiliser la vue zoomée -->
+      <div class="pan-joystick" id="pan-joystick" title="Mobiliser la vue zoomée">
+        <button class="pan-btn pan-up" id="btn-pan-up" aria-label="Haut" title="Déplacer vers le haut">▲</button>
+        <button class="pan-btn pan-left" id="btn-pan-left" aria-label="Gauche" title="Déplacer vers la gauche">◄</button>
+        <button class="pan-btn pan-center" id="btn-pan-center" aria-label="Recentrer" title="Recentrer sur le sommeil">⊙</button>
+        <button class="pan-btn pan-right" id="btn-pan-right" aria-label="Droite" title="Déplacer vers la droite">►</button>
+        <button class="pan-btn pan-down" id="btn-pan-down" aria-label="Bas" title="Déplacer vers le bas">▼</button>
+      </div>
+    </section>
+
+    <!-- Panneau d'Explication Médicale & Chronobiologique Dynamique -->
+    <section class="explanation-grid">
+      <!-- Carte 1 : Situation Horlogère et Thermique -->
+      <div class="info-card">
+        <div class="card-header">
+          <span class="card-icon">⏱️</span>
+          <h3 id="card1-title">Correspondance & Horloge Biologique</h3>
+        </div>
+        <div class="card-body">
+          <div class="clock-display-row">
+            <div class="clock-box">
+              <span class="clock-label" id="card-label-tz1">Heure de Référence (Bel.)</span>
+              <span class="clock-value" id="disp-tz1-time">23:00</span>
+              <span class="clock-sub" id="disp-tz1-state">Début de nuit habituelle</span>
+            </div>
+            <div class="clock-arrow">➔</div>
+            <div class="clock-box highlight-box">
+              <span class="clock-label" id="card-label-tz2">Heure Locale Destination (Can.)</span>
+              <span class="clock-value" id="disp-tz2-time">17:00</span>
+              <span class="clock-sub" id="disp-tz2-delta">Décalage : -6h</span>
+            </div>
+          </div>
+          <div class="status-badge" id="tmin-status-badge">
+            <span class="badge-icon">🌡️</span>
+            <span id="tmin-status-text">Le creux thermique <strong>T<sub>min</sub></strong> survient à <strong id="tmin-clock-tz2">00h00</strong> (heure locale)</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Carte 2 : Effet de la Lumière (Courbe Noire) -->
+      <div class="info-card">
+        <div class="card-header">
+          <span class="card-icon">💡</span>
+          <h3 id="card2-title">Influence de la Source Lumineuse (Ligne Noire)</h3>
+        </div>
+        <div class="card-body">
+          <p id="light-explanation-text" class="explanation-p">
+            La sensibilité à la lumière dépend précisément de la position de <strong>T<sub>min</sub></strong> :
+          </p>
+          <div class="prc-indicator-container">
+            <div class="prc-bar">
+              <div id="prc-fill" class="prc-fill delay-fill"></div>
+            </div>
+            <div class="prc-labels">
+              <span id="prc-label-delay" class="label-delay">← RETARD DE PHASE (Avant Tmin)</span>
+              <span id="prc-label-advance" class="label-advance">AVANCE DE PHASE (Après Tmin) →</span>
+            </div>
+          </div>
+          <div class="recommendation-box" id="light-recommendation">
+            <strong id="light-rec-label">Action recommandée :</strong> <span id="light-action-text">À ce créneau, l'exposition à la lumière retarde l'horloge biologique (vers l'Ouest).</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Carte 3 : Rôle et Timing de la Mélatonine -->
+      <div class="info-card">
+        <div class="card-header">
+          <span class="card-icon">💊</span>
+          <h3 id="card3-title">Mélatonine (Repère d'Administration)</h3>
+        </div>
+        <div class="card-body">
+          <p id="melatonin-intro-text" class="explanation-p">
+            La mention <strong>Mélatonine</strong> sur le schéma correspond au timing thérapeutique clé pour synchroniser l'horloge :
+          </p>
+          <ul class="clinical-bullet-points">
+            <li id="bullet-east">
+              <strong>Voyage vers l'Est (Avancer l'horloge) :</strong> Prise de mélatonine en début de soirée locale (21h-22h) pour induire un avancement de phase.
+            </li>
+            <li id="bullet-west">
+              <strong>Voyage vers l'Ouest (Retarder l'horloge) :</strong> La mélatonine est rarement nécessaire ou prise en toute fin de nuit si réveil précoce impossible à rendormir.
+            </li>
+            <li>
+              <strong id="melatonin-current-tip-title">Recommandation pour le décalage actuel (<span id="melatonin-current-offset">-6h</span>) :</strong>
+              <span id="melatonin-current-tip-text">Exposition à la lumière en soirée locale pour retarder l'horloge. Mélatonine non prioritaire vers l'Ouest.</span>
+            </li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- Guide Méthodologique & Pratique du Dr Horman -->
+    <section class="doctor-notes-card">
+      <div class="card-header">
+        <span class="card-icon">📋</span>
+        <h3 id="rules-title">Règles d'Or Chronobiologiques du Dr Stéphane Horman</h3>
+      </div>
+      <div class="notes-grid">
+        <div class="note-item">
+          <h4 id="rule1-title">1. Le Pivot Central : T<sub>min</sub></h4>
+          <p id="rule1-text">Le creux thermique corporel (noté <strong>T<sub>min</sub></strong> sur la ligne verte) est le pivot de l'horloge interne. Il se produit exactement 2 heures avant le réveil spontané habituel (soit vers 06h00 pour un réveil à 08h00).</p>
+        </div>
+        <div class="note-item">
+          <h4 id="rule2-title">2. Lumière Avant T<sub>min</sub> = Retard de phase</h4>
+          <p id="rule2-text">Toute lumière vive reçue <em>avant</em> T<sub>min</sub> déplace l'horloge vers la gauche (retard), parfait pour s'adapter à un vol vers l'Ouest (Europe ➔ Amérique).</p>
+        </div>
+        <div class="note-item">
+          <h4 id="rule3-title">3. Lumière Après T<sub>min</sub> = Avance de phase</h4>
+          <p id="rule3-text">Toute lumière reçue <em>après</em> T<sub>min</sub> déplace l'horloge vers la droite (avance), indispensable pour s'adapter à un vol vers l'Est (Amérique ➔ Europe ou Europe ➔ Asie).</p>
+        </div>
+        <div class="note-item">
+          <h4 id="rule4-title">4. Attention au piège de la mauvaise lumière !</h4>
+          <p id="rule4-text">S'exposer à la lumière au mauvais moment (du mauvais côté de T<sub>min</sub>) décale l'organisme dans le sens inverse et aggrave le jet lag ! D'où l'importance de porter des lunettes de soleil quand requis.</p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="app-footer">
+    <p id="footer-text">Application médicale pédagogique conçue d'après le schéma original du Dr Stéphane Horman (Houffalize) &bull; Tous droits de reproduction réservés</p>
+  </footer>
+
+  <!-- Modal de Sélection du Fuseau Horaire et de la Destination (100% Hors-Ligne) -->
+  <div id="tz-modal-backdrop" class="modal-backdrop" style="display: none;" aria-hidden="true" role="dialog" aria-modal="true" aria-labelledby="tz-modal-title">
+    <div class="modal-card">
+      <div class="modal-header">
+        <div class="modal-header-titles">
+          <h2 id="tz-modal-title" class="modal-title">
+            <span class="icon">🌍</span> <span id="tz-modal-title-text">Sélection du Fuseau Horaire et de la Destination</span>
+          </h2>
+          <p class="modal-subtitle" id="tz-modal-subtitle">
+            Fonctionne 100% hors-ligne (sans Internet) &bull; Décalage par rapport à la référence : <strong id="modal-ref-city-name">Bel. (Bruxelles)</strong>
+          </p>
+        </div>
+        <button id="btn-close-tz-modal" class="btn-close-modal" aria-label="Fermer la boîte de dialogue" title="Fermer">✕</button>
+      </div>
+
+      <!-- Barre de Date de Voyage & Heure d'Été/Hiver (100% Hors-Ligne) -->
+      <div class="modal-date-bar">
+        <div class="date-bar-left">
+          <label for="tz-travel-date" class="date-bar-label">
+            <span class="icon">📅</span> <span id="label-travel-date">Date du voyage / séjour :</span>
+          </label>
+          <input type="date" id="tz-travel-date" class="tz-date-input" title="Choisir la date du déplacement pour calculer le décalage réel">
+          <button id="btn-tz-today" class="btn btn-xs btn-today" type="button" title="Revenir à la date du jour">Aujourd'hui</button>
+        </div>
+        <div class="date-bar-right">
+          <span id="tz-season-badge" class="tz-season-badge" title="Saison et régime horaire de la ville de référence">❄️ Heure d'hiver (Bruxelles UTC+1)</span>
+          <button id="btn-update-tzdb" class="btn btn-xs btn-update-tz" type="button" title="Vérifier les mises à jour des règles de fuseaux en ligne (Wi-Fi)">
+            <span class="icon" id="update-tz-icon">🔄</span> <span id="btn-update-tz-text">Mise à jour en ligne</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Barre de Recherche Hors-Ligne Instantanée -->
+      <div class="modal-search-bar">
+        <span class="search-icon">🔍</span>
+        <input type="text" id="tz-search-input" class="tz-search-input" placeholder="Rechercher une ville, un pays, une île (ex: Montréal, Tokyo, Dubaï...)" autocomplete="off" spellcheck="false">
+        <button id="btn-clear-tz-search" class="btn-clear-search" style="display: none;" title="Effacer la recherche">✕</button>
+      </div>
+
+      <!-- Onglets de Filtrage Rapide -->
+      <div class="modal-tabs">
+        <button class="modal-tab active" data-tab="all" id="tab-tz-all">🏙️ Par ville</button>
+        <button class="modal-tab" data-tab="countries" id="tab-tz-countries">🌍 Par pays</button>
+        <button class="modal-tab" data-tab="custom" id="tab-tz-custom">✏️ Destination personnalisée</button>
+      </div>
+
+      <!-- Corps de la Modal -->
+      <div class="modal-body" id="tz-modal-body">
+        <!-- Section Formulaire Destination Non Préinstallée -->
+        <div id="custom-tz-container" class="custom-tz-panel" style="display: none;">
+          <h3 id="custom-tz-title" class="custom-tz-heading">✏️ Choisir une destination personnalisée</h3>
+          <p id="custom-tz-desc" class="custom-tz-description">
+            Indiquez le nom de votre destination et réglez son décalage ou calquez-la directement sur une ville existante :
+          </p>
+          <div class="custom-form-grid">
+            <div class="custom-col">
+              <div class="custom-field">
+                <label for="custom-dest-name" id="label-custom-name">Nom de la ville / destination :</label>
+                <input type="text" id="custom-dest-name" class="custom-input" placeholder="Ex: Nouméa, Curaçao, Reykjavik, Tulum..." maxlength="28">
+              </div>
+
+              <div class="custom-field" style="margin-top: 10px;">
+                <label id="label-custom-offset">Décalage horaire par rapport à la référence :</label>
+                <div class="custom-offset-controls">
+                  <button id="btn-custom-offset-minus-1h" class="btn btn-step" type="button" title="Diminuer le décalage d'1h">-1 h</button>
+                  <button id="btn-custom-offset-minus" class="btn btn-step btn-step-half" type="button" title="Diminuer le décalage de 30m">-30m</button>
+                  <div class="custom-offset-display">
+                    <span id="custom-offset-value" class="custom-offset-badge">-6 h</span>
+                    <span id="custom-offset-direction" class="custom-offset-dir">Vers l'Ouest (Retard)</span>
+                  </div>
+                  <button id="btn-custom-offset-plus" class="btn btn-step btn-step-half" type="button" title="Augmenter le décalage de 30m">+30m</button>
+                  <button id="btn-custom-offset-plus-1h" class="btn btn-step" type="button" title="Augmenter le décalage d'1h">+1 h</button>
+                </div>
+              </div>
+            </div>
+
+            <div class="custom-col">
+              <!-- Option 'Comme' : calquer sur une ville ou un pays existant -->
+              <div class="custom-field custom-like-field">
+                <label id="label-custom-like">Règle de fuseau et heure d'été / hiver :</label>
+                <div class="custom-like-row">
+                  <button type="button" id="btn-custom-like" class="btn btn-secondary btn-custom-like" title="Calquer le fuseau et les règles d'heure d'été sur une ville existante">
+                    <span>📋</span> <span id="btn-custom-like-text">Comme... (choisir une ville modèle)</span>
+                  </button>
+                  <div id="custom-like-badge" class="custom-like-badge" style="display: none;">
+                    <span class="like-icon">🔗</span>
+                    <span id="custom-like-city-name" class="like-name"></span>
+                    <button type="button" id="btn-custom-like-remove" class="btn-like-remove" title="Supprimer le calque">✕</button>
+                  </div>
+                </div>
+                <p id="custom-like-hint" class="custom-like-hint">
+                  Optionnel : permet d'appliquer automatiquement les règles de fuseau et d'heure d'été/hiver d'une ville officielle.
+                </p>
+
+                <!-- Mini sélecteur de recherche de la ville modèle -->
+                <div id="custom-like-picker" class="custom-like-picker" style="display: none;">
+                  <div class="like-picker-search-bar">
+                    <input type="text" id="like-search-input" class="like-search-input" placeholder="Rechercher une ville ou un pays modèle (ex: Cancun, Tokyo, New York...)" autocomplete="off">
+                    <button type="button" id="btn-close-like-picker" class="btn-close-like-picker" type="button">✕</button>
+                  </div>
+                  <div id="like-results-list" class="like-results-list"></div>
+                </div>
+              </div>
+
+              <!-- Bouton Appliquer cette destination placé juste en dessous du cadre 'Comme...' -->
+              <div class="custom-actions" style="margin-top: 10px;">
+                <button id="btn-apply-custom-dest" class="btn btn-primary btn-apply-custom" type="button" style="width: 100%; justify-content: center;">
+                  <span>✅</span> <span id="btn-apply-custom-text">Appliquer cette destination</span>
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Destinations enregistrées par l'utilisateur -->
+        <div id="custom-saved-dest-container" class="saved-dest-container" style="display: none;">
+          <div class="saved-dest-header">
+            <span class="saved-dest-title" id="saved-dest-title">⭐ Vos destinations enregistrées :</span>
+          </div>
+          <div id="saved-dest-chips" class="tz-city-chips"></div>
+        </div>
+
+        <!-- Liste dynamique des fuseaux et villes préinstallées -->
+        <div id="tz-list-container" class="tz-list-container">
+          <!-- Rempli dynamiquement par JavaScript -->
+        </div>
+      </div>
+
+      <!-- Pied de Modal -->
+      <div class="modal-footer">
+        <div class="footer-ref-info">
+          <span id="footer-ref-label">Heure de référence :</span> <strong id="footer-ref-val">Bel. (Ligne 1)</strong>
+          <button id="btn-edit-ref-city" class="btn-link" title="Modifier le nom de la ville de référence">✏️ Modifier</button>
+        </div>
+        <button id="btn-cancel-tz-modal" class="btn btn-secondary">Fermer</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Menu caché de personnalisation temporaire des coordonnées (30 jours) -->
+  <div id="doctor-modal-backdrop" class="modal-backdrop" style="display: none;" aria-hidden="true" role="dialog" aria-modal="true" aria-labelledby="doctor-modal-title-text">
+    <div class="modal-card doctor-modal-card">
+      <div class="modal-header">
+        <div class="modal-header-titles">
+          <h2 class="modal-title">
+            <span class="icon">🩺</span> <span id="doctor-modal-title-text">Coordonnées du Praticien (Temporaire : 30 jours)</span>
+          </h2>
+          <p class="modal-subtitle" id="doctor-modal-subtitle">
+            Les modifications restent actives pendant 30 jours, puis reviennent automatiquement aux coordonnées standard.
+          </p>
+        </div>
+        <button id="btn-close-doctor-modal" class="btn-close-modal" aria-label="Fermer" title="Fermer">✕</button>
+      </div>
+      <div class="modal-body doctor-modal-body">
+        <div class="custom-field">
+          <label for="doctor-input-name" id="label-doctor-name">Nom :</label>
+          <input type="text" id="doctor-input-name" class="custom-input" maxlength="60" placeholder="Dr HORMAN STEPHANE">
+        </div>
+        <div class="custom-field">
+          <label for="doctor-input-address" id="label-doctor-address">Adresse :</label>
+          <input type="text" id="doctor-input-address" class="custom-input" maxlength="100" placeholder="Rue Sainte-Anne 89 • 6660 HOUFFALIZE">
+        </div>
+        <div class="custom-field">
+          <label for="doctor-input-phone" id="label-doctor-phone">Numéro de téléphone :</label>
+          <input type="text" id="doctor-input-phone" class="custom-input" maxlength="40" placeholder="Tél. 061/28.97.28">
+        </div>
+        <div id="doctor-expiry-info" class="doctor-expiry-info"></div>
+      </div>
+      <div class="modal-footer doctor-modal-footer">
+        <button id="btn-reset-doctor" class="btn btn-secondary" type="button">↺ <span id="btn-reset-doctor-text">Rétablir standard</span></button>
+        <div class="doctor-footer-right">
+          <button id="btn-cancel-doctor-modal" class="btn btn-secondary" type="button"><span id="btn-cancel-doctor-text">Annuler</span></button>
+          <button id="btn-save-doctor" class="btn btn-primary" type="button">✅ <span id="btn-save-doctor-text">Enregistrer (30 jours)</span></button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast de notification non-intrusif -->
+  <div id="tz-toast" class="tz-toast" aria-live="polite">
+    <span class="toast-icon">📍</span>
+    <span id="tz-toast-text">Destination appliquée</span>
+  </div>
+
+  <script src="app.js"></script>
+  <script>
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('./sw.js').catch(() => {});
+      });
+    }
+  </script>
+</body>
+</html>

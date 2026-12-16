@@ -1,0 +1,67 @@
+# Variables d'environnement et secrets
+.env
+.env.local
+.env.*.local
+.env.development
+.env.production
+.env.test
+!.env.example
+
+# Dépendances
+node_modules/
+.pnp
+.pnp.js
+vendor/
+.venv/
+venv/
+__pycache__/
+
+# Fichiers temporaires et sauvegardes
+*.tmp
+*.temp
+*.bak
+*.swp
+*.swo
+*~
+tmp/
+temp/
+
+# Journaux (logs) et caches
+logs/
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+.cache/
+.parcel-cache/
+.eslintcache
+
+# Builds et sorties générées
+dist/
+build/
+coverage/
+
+# Fichiers système (Windows, macOS, Linux)
+.DS_Store
+.AppleDouble
+.LSOverride
+._*
+.Spotlight-V100
+.Trashes
+Thumbs.db
+Thumbs.db:encryptable
+ehthumbs.db
+Desktop.ini
+$RECYCLE.BIN/
+*.lnk
+
+# Éditeurs et IDE
+.vscode/
+.idea/
+*.sublime-project
+*.sublime-workspace
+*.suo
+*.ntvs*
+*.njsproj
+*.sln

@@ -1,0 +1,23 @@
+{
+  "name": "Simulateur Décalage Horaire - Dr S. Horman",
+  "short_name": "JetLag Horman",
+  "start_url": "index.html",
+  "display": "standalone",
+  "background_color": "#ffffff",
+  "theme_color": "#dc2626",
+  "description": "Simulateur chronobiologique de décalage horaire, lumière, Tmin et mélatonine (Dr Stéphane Horman)",
+  "icons": [
+    {
+      "src": "icon.png",
+      "sizes": "512x459 512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
