@@ -188,12 +188,8 @@
             </svg>
           </button>
         </div>
-        <!-- Bande nuit solaire (lever/coucher du soleil) & sélecteur de date rapide -->
+        <!-- Décalage forcé vers l'Ouest & sélecteur de date rapide -->
         <div class="solar-date-controls" id="solar-date-controls">
-          <button id="btn-toggle-night-bands" class="btn btn-sm btn-night-toggle active" type="button" title="Afficher / masquer la bande sombre de nuit (lever et coucher du soleil)" aria-pressed="true" aria-label="Afficher ou masquer la période de nuit solaire">
-            <span class="night-toggle-icon" aria-hidden="true">🌙</span>
-            <span class="night-toggle-switch" aria-hidden="true"><span class="night-toggle-thumb"></span></span>
-          </button>
           <button id="btn-toggle-force-west" class="btn btn-sm btn-force-west-toggle" type="button" style="display: none;" title="Forcer un décalage vers l'Ouest (retard de phase) au lieu d'un décalage vers l'Est" aria-pressed="false" aria-label="Forcer le décalage vers l'Ouest">
             <span class="force-west-stack">
               <span class="force-west-label" id="force-west-label">Ouest</span>
@@ -204,6 +200,7 @@
           <div class="graph-date-wrapper">
             <button id="btn-graph-date" class="btn btn-sm btn-graph-date" type="button" title="Cliquer pour changer la date (calcul jour/nuit et heure d'été/hiver). Double-cliquer pour revenir à aujourd'hui." aria-label="Choisir la date du voyage">
               <span class="graph-date-icon" aria-hidden="true">📅</span>
+              <span id="graph-date-text">--/--/----</span>
             </button>
             <input type="date" id="graph-date-input" class="graph-date-hidden-input" aria-label="Date du voyage" tabindex="-1" />
           </div>

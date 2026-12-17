@@ -6312,25 +6312,9 @@
     }
 
     // Date de voyage et mise à jour des fuseaux (modal + barre du graphique)
-    try {
-      const savedNight = localStorage.getItem('jetlag_show_night_bands');
-      if (savedNight !== null) {
-        state.showNightBands = (savedNight === 'true');
-      }
-    } catch (_) {}
+    state.showNightBands = true;
     state.travelDate = getTodayIsoDate();
     updateTzDateUI();
-
-    if (dom.btnToggleNightBands) {
-      dom.btnToggleNightBands.addEventListener('click', () => {
-        state.showNightBands = !state.showNightBands;
-        try {
-          localStorage.setItem('jetlag_show_night_bands', state.showNightBands ? 'true' : 'false');
-        } catch (_) {}
-        updateNightBandsToggleUI();
-        renderAxesAndTicks();
-      });
-    }
 
     if (dom.btnToggleForceWest) {
       dom.btnToggleForceWest.addEventListener('click', () => {
@@ -7141,12 +7125,7 @@
     loadControlsExpandedPreference();
     loadSleepPreferences();
     loadSavedCustomDestinations();
-    try {
-      const savedNight = localStorage.getItem('jetlag_show_night_bands');
-      if (savedNight !== null) {
-        state.showNightBands = (savedNight === 'true');
-      }
-    } catch (_) {}
+    state.showNightBands = true;
     state.travelDate = getTodayIsoDate();
     updateTzDateUI();
     initDisplayMode();
