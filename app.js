@@ -1805,6 +1805,7 @@
     btnToggleNightBands: document.getElementById('btn-toggle-night-bands'),
     btnToggleForceWest: document.getElementById('btn-toggle-force-west'),
     forceWestLabel: document.getElementById('force-west-label'),
+    forceWestOffset: document.getElementById('force-west-offset'),
     btnGraphDate: document.getElementById('btn-graph-date'),
     graphDateText: document.getElementById('graph-date-text'),
     graphDateInput: document.getElementById('graph-date-input'),
@@ -4585,7 +4586,10 @@
     dom.btnToggleForceWest.classList.toggle('active', isOn);
     dom.btnToggleForceWest.setAttribute('aria-pressed', isOn ? 'true' : 'false');
     if (dom.forceWestLabel) {
-      dom.forceWestLabel.textContent = `${t('forceWestLabel')} (${westStr})`;
+      dom.forceWestLabel.textContent = t('forceWestLabel');
+    }
+    if (dom.forceWestOffset) {
+      dom.forceWestOffset.textContent = westStr.replace(/\s+/g, '');
     }
     const titleTpl = isOn ? t('forceWestTitleOn') : t('forceWestTitleOff');
     dom.btnToggleForceWest.setAttribute('title', titleTpl.replace('{east}', eastStr).replace('{west}', westStr));
@@ -4607,7 +4611,7 @@
     if (dom.btnGraphDate) {
       const isToday = (state.travelDate === getTodayIsoDate());
       dom.btnGraphDate.classList.toggle('is-custom-date', !isToday);
-      dom.btnGraphDate.setAttribute('title', t('graphDateTitle'));
+      dom.btnGraphDate.setAttribute('title', `${formatDisplayDate(state.travelDate)} — ${t('graphDateTitle')}`);
     }
     updateNightBandsToggleUI();
     updateForceWestToggleUI();

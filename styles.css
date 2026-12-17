@@ -835,11 +835,11 @@ body {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  padding-bottom: 12px;
+  padding-bottom: 10px;
   border-bottom: 1px solid var(--border-color);
-  margin-bottom: 12px;
+  margin-bottom: 10px;
   flex-wrap: wrap;
-  gap: 12px;
+  gap: 6px;
 }
 
 .drag-hint {
@@ -863,7 +863,7 @@ body {
 .module-quick-nav {
   display: flex;
   align-items: center;
-  gap: 6px;
+  gap: 4px;
 }
 
 .nav-label {
@@ -879,8 +879,8 @@ body {
   background: #f1f5f9;
   border: 1px solid var(--border-color);
   border-radius: var(--radius-md);
-  padding: 2px 4px;
-  gap: 4px;
+  padding: 2px 3px;
+  gap: 3px;
 }
 
 .zoom-label {
@@ -891,10 +891,10 @@ body {
 }
 
 .btn-zoom {
-  padding: 4px 8px;
-  min-width: 32px;
+  padding: 4px 7px;
+  min-width: 28px;
   height: 28px;
-  font-size: 0.85rem;
+  font-size: 0.84rem;
   font-weight: 600;
   border: 1px solid #cbd5e1;
   background: #ffffff;
@@ -914,24 +914,24 @@ body {
 }
 
 #btn-zoom-reset {
-  min-width: 52px;
-  font-size: 0.76rem;
+  min-width: 44px;
+  font-size: 0.74rem;
 }
 
 #btn-fullscreen {
-  font-size: 1rem;
-  min-width: 32px;
+  font-size: 0.96rem;
+  min-width: 28px;
 }
 
 /* Contrôles de décalage temporel des axes (±6h par pas de 6h + réinitialisation) */
 .timeline-shift-controls {
   display: inline-flex;
   align-items: center;
-  gap: 5px;
+  gap: 3px;
   background: #fef2f2;
   border: 1px solid #fecaca;
   border-radius: var(--radius-md);
-  padding: 2px 6px;
+  padding: 2px 4px;
   flex-shrink: 0;
 }
 
@@ -997,20 +997,20 @@ body {
 .solar-date-controls {
   display: inline-flex;
   align-items: center;
-  gap: 6px;
+  gap: 4px;
   background: #f1f5f9;
   border: 1px solid #cbd5e1;
   border-radius: var(--radius-md);
-  padding: 2px 6px;
+  padding: 2px 4px;
   flex-shrink: 0;
 }
 
 .btn-night-toggle {
   display: inline-flex;
   align-items: center;
-  gap: 5px;
+  gap: 4px;
   height: 28px;
-  padding: 0 7px;
+  padding: 0 5px;
   border-radius: 5px;
   border: 1px solid #cbd5e1;
   background: #ffffff;
@@ -1073,15 +1073,13 @@ body {
 .btn-force-west-toggle {
   display: inline-flex;
   align-items: center;
-  gap: 5px;
+  gap: 4px;
   height: 28px;
-  padding: 0 8px;
+  padding: 0 5px;
   border-radius: 5px;
   border: 1px solid #cbd5e1;
   background: #ffffff;
   color: #334155;
-  font-size: 0.76rem;
-  font-weight: 700;
   cursor: pointer;
   transition: all 0.15s ease;
   user-select: none;
@@ -1112,8 +1110,27 @@ body {
   transform: translateX(11px);
 }
 
-.force-west-label {
+.force-west-stack {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
   line-height: 1;
+  gap: 1px;
+}
+
+.force-west-label {
+  font-size: 0.62rem;
+  font-weight: 800;
+  line-height: 1;
+}
+
+.force-west-offset {
+  font-size: 0.6rem;
+  font-weight: 700;
+  line-height: 1;
+  font-family: 'JetBrains Mono', 'Inter', monospace;
+  opacity: 0.92;
 }
 
 .graph-date-wrapper {
@@ -1125,16 +1142,14 @@ body {
 .btn-graph-date {
   display: inline-flex;
   align-items: center;
-  gap: 5px;
+  justify-content: center;
   height: 28px;
-  padding: 0 9px;
+  min-width: 28px;
+  padding: 0 6px;
   border-radius: 5px;
   border: 1px solid #cbd5e1;
   background: #ffffff;
   color: #1e293b;
-  font-family: 'JetBrains Mono', 'Inter', monospace;
-  font-size: 0.78rem;
-  font-weight: 700;
   cursor: pointer;
   transition: all 0.15s ease;
   user-select: none;
@@ -2020,10 +2035,30 @@ body {
 .stage-container:fullscreen .stage-instructions,
 .stage-container:-webkit-full-screen .stage-instructions,
 .stage-container.is-stage-fullscreen .stage-instructions {
-  margin-bottom: 6px !important;
-  padding-bottom: 6px !important;
+  margin-bottom: 4px !important;
+  padding-bottom: 4px !important;
   flex-shrink: 0 !important;
-  gap: 8px !important;
+  flex-wrap: nowrap !important;
+  gap: 4px !important;
+  overflow-x: auto !important;
+}
+
+@media (max-width: 780px) {
+  .stage-container:fullscreen #btn-toggle-force-west,
+  .stage-container:-webkit-full-screen #btn-toggle-force-west,
+  .stage-container.is-stage-fullscreen #btn-toggle-force-west,
+  .stage-container:fullscreen .graph-date-wrapper,
+  .stage-container:-webkit-full-screen .graph-date-wrapper,
+  .stage-container.is-stage-fullscreen .graph-date-wrapper {
+    display: none !important;
+  }
+
+  .stage-container:fullscreen .btn-shift-arrow svg,
+  .stage-container:-webkit-full-screen .btn-shift-arrow svg,
+  .stage-container.is-stage-fullscreen .btn-shift-arrow svg {
+    width: 40px;
+    height: 22px;
+  }
 }
 
 .stage-container:fullscreen .drag-hint,
