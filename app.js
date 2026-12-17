@@ -4144,6 +4144,7 @@
       dom.prcFill.style.right = 'auto';
       dom.prcFill.style.transform = 'none';
       dom.prcFill.style.width = `${pct}%`;
+      dom.prcFill.style.clipPath = '';
       dom.prcFill.style.background = `linear-gradient(90deg, #3b82f6 0%, rgb(${rEnd}, ${gEnd}, ${bEnd}) 100%)`;
 
       const isWestward = effectiveOffset < 0;
@@ -4155,19 +4156,21 @@
       dom.prcFill.style.right = 'auto';
       dom.prcFill.style.transform = 'none';
       dom.prcFill.style.width = '100%';
+      dom.prcFill.style.clipPath = '';
       dom.prcFill.style.background = '';
 
       dom.lightActionText.innerHTML = getLightAdvice(state.lang, inspectorHourTz2Str, deltaToTmin, false, false, state.tz2Name);
     } else if (deltaToTmin > 1 && deltaToTmin < 6) {
-      // Avance de phase (après Tmin, +1h à +6h) : aligné à DROITE, dégradé rouge foncé -> jaune clair
-      // Diminue progressivement pour disparaître à +6h (fin de l'influence lumineuse).
+      // Avance de phase (après Tmin, +1h à +6h) : dégradé figé sur toute la barre (rouge foncé -> orangé -> jaune clair)
+      // Masquage progressif par la gauche via clip-path jusqu'à disparaître à +6h.
       const remaining = Math.max(0, Math.min(1, (6 - deltaToTmin) / 5));
-      const pct = Math.round(remaining * 100);
+      const leftInsetPct = Math.round((1 - remaining) * 100);
       dom.prcFill.className = 'prc-fill advance-fill';
-      dom.prcFill.style.left = 'auto';
-      dom.prcFill.style.right = '0';
+      dom.prcFill.style.left = '0';
+      dom.prcFill.style.right = 'auto';
       dom.prcFill.style.transform = 'none';
-      dom.prcFill.style.width = `${pct}%`;
+      dom.prcFill.style.width = '100%';
+      dom.prcFill.style.clipPath = `inset(0 0 0 ${leftInsetPct}% round 7px)`;
       dom.prcFill.style.background = '';
 
       const isEastward = effectiveOffset > 0;
@@ -4179,6 +4182,7 @@
       dom.prcFill.style.right = 'auto';
       dom.prcFill.style.transform = 'none';
       dom.prcFill.style.width = '0%';
+      dom.prcFill.style.clipPath = '';
       dom.prcFill.style.background = '';
 
       dom.lightActionText.innerHTML = getLightAdvice(state.lang, inspectorHourTz2Str, deltaToTmin, false, false, state.tz2Name);

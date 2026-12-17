@@ -1833,7 +1833,7 @@ body {
   left: 0;
   width: 0%;
   border-radius: 7px;
-  transition: width 0.16s ease, background-color 0.16s ease;
+  transition: width 0.16s ease, clip-path 0.16s ease, background-color 0.16s ease;
 }
 
 .prc-fill.delay-fill {
@@ -1849,9 +1849,9 @@ body {
 }
 
 .prc-fill.advance-fill {
-  left: auto;
-  right: 0;
-  background: linear-gradient(90deg, #991b1b 0%, #dc2626 30%, #f59e0b 68%, #fef08a 100%);
+  left: 0;
+  right: auto;
+  background: linear-gradient(90deg, #991b1b 0%, #dc2626 25%, #f97316 52%, #facc15 78%, #fef08a 100%);
 }
 
 .prc-labels {
