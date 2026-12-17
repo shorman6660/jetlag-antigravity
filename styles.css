@@ -177,6 +177,20 @@ body.mode-smartphone #val-bottom-wake {
   font-weight: 800 !important;
 }
 
+#val-top-tmin,
+#val-bottom-tmin {
+  font-family: 'JetBrains Mono', 'Calibri', monospace;
+  font-size: 14px;
+  font-weight: 800;
+}
+
+body.mode-smartphone #val-top-tmin,
+body.mode-smartphone #val-bottom-tmin {
+  font-family: 'JetBrains Mono', 'Calibri', monospace !important;
+  font-size: 24px !important;
+  font-weight: 800 !important;
+}
+
 body.mode-smartphone #sleep-start-label,
 body.mode-smartphone #sleep-end-label {
   font-size: 20px !important;

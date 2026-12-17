@@ -3214,9 +3214,9 @@
   function updateGraphElementSizes() {
     const isSmartphone = (state.displayMode === 'smartphone');
 
-    // 1. Badges des 4 coins (Endormissement et Réveil sur Ligne 1 et Ligne 2) + badges Tmin
-    const topBadges = [dom.badgeTopBedtime, dom.badgeTopWake, dom.badgeTopTmin];
-    const bottomBadges = [dom.badgeBottomBedtime, dom.badgeBottomWake, dom.badgeBottomTmin];
+    // 1. Badges des 4 coins (Endormissement et Réveil sur Ligne 1 et Ligne 2)
+    const topBadges = [dom.badgeTopBedtime, dom.badgeTopWake];
+    const bottomBadges = [dom.badgeBottomBedtime, dom.badgeBottomWake];
 
     topBadges.forEach(badge => {
       if (!badge) return;
@@ -3249,6 +3249,36 @@
         text.setAttribute('y', isSmartphone ? '17' : '15');
       }
     });
+
+    // 1b. Badges verts temporaires de Tmin (légèrement plus grands que les badges rouges pour une lisibilité immédiate)
+    if (dom.badgeTopTmin) {
+      const rect = dom.badgeTopTmin.querySelector('rect');
+      const text = dom.badgeTopTmin.querySelector('text');
+      if (rect) {
+        rect.setAttribute('x', isSmartphone ? '-49' : '-34');
+        rect.setAttribute('y', isSmartphone ? '-24' : '-17');
+        rect.setAttribute('width', isSmartphone ? '98' : '68');
+        rect.setAttribute('height', isSmartphone ? '32' : '23');
+        rect.setAttribute('rx', isSmartphone ? '7' : '5');
+      }
+      if (text) {
+        text.setAttribute('y', isSmartphone ? '-1' : '-1');
+      }
+    }
+    if (dom.badgeBottomTmin) {
+      const rect = dom.badgeBottomTmin.querySelector('rect');
+      const text = dom.badgeBottomTmin.querySelector('text');
+      if (rect) {
+        rect.setAttribute('x', isSmartphone ? '-49' : '-34');
+        rect.setAttribute('y', isSmartphone ? '-4' : '0');
+        rect.setAttribute('width', isSmartphone ? '98' : '68');
+        rect.setAttribute('height', isSmartphone ? '32' : '23');
+        rect.setAttribute('rx', isSmartphone ? '7' : '5');
+      }
+      if (text) {
+        text.setAttribute('y', isSmartphone ? '20' : '16');
+      }
+    }
 
     // 2. Badge durée totale de la nuit (Nuit : 9h00)
     if (dom.sleepDurationBadge) {
