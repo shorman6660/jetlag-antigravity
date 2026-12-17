@@ -2775,6 +2775,11 @@ body {
   display: flex;
   align-items: center;
   gap: 8px;
+  max-width: calc(100vw - 32px);
+}
+
+.tz-toast.is-warning {
+  background: #991b1b;
 }
 
 .tz-toast.is-visible {

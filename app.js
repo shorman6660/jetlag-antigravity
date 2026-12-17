@@ -317,7 +317,10 @@
       doctorExpiryStandard: "Coordonnées standard actives par défaut.",
       doctorExpiryActive: "Modification temporaire active (expire le {date}, encore {days} jour(s)).",
       doctorSavedToast: "Coordonnées temporaires enregistrées pour 30 jours.",
-      doctorResetToast: "Coordonnées standard rétablies (Dr Stéphane Horman)."
+      doctorResetToast: "Coordonnées standard rétablies (Dr Stéphane Horman).",
+      doctorCodeFailedRemainingSingle: "Code incorrect : il reste {remaining} essai avant blocage pendant 1 heure.",
+      doctorCodeFailedRemainingPlural: "Code incorrect : il reste {remaining} essais avant blocage pendant 1 heure.",
+      doctorCodeLocked: "Code incorrect : 0 essai restant — accès bloqué pendant 1 heure."
     },
     nl: {
       appTitle: "Chronobiologie & Jetlag",
@@ -514,7 +517,10 @@
       doctorExpiryStandard: "Standaardgegevens standaard actief.",
       doctorExpiryActive: "Tijdelijke wijziging actief (vervalt op {date}, nog {days} dag(en)).",
       doctorSavedToast: "Tijdelijke gegevens opgeslagen voor 30 dagen.",
-      doctorResetToast: "Standaardgegevens hersteld (Dr Stéphane Horman)."
+      doctorResetToast: "Standaardgegevens hersteld (Dr Stéphane Horman).",
+      doctorCodeFailedRemainingSingle: "Onjuiste code: nog {remaining} poging over vóór blokkering van 1 uur.",
+      doctorCodeFailedRemainingPlural: "Onjuiste code: nog {remaining} pogingen over vóór blokkering van 1 uur.",
+      doctorCodeLocked: "Onjuiste code: 0 pogingen over — toegang geblokkeerd voor 1 uur."
     },
     en: {
       appTitle: "Chronobiology & Jet Lag",
@@ -711,7 +717,10 @@
       doctorExpiryStandard: "Standard details active by default.",
       doctorExpiryActive: "Temporary override active (expires on {date}, {days} day(s) left).",
       doctorSavedToast: "Temporary details saved for 30 days.",
-      doctorResetToast: "Standard details restored (Dr Stéphane Horman)."
+      doctorResetToast: "Standard details restored (Dr Stéphane Horman).",
+      doctorCodeFailedRemainingSingle: "Incorrect code: {remaining} attempt remaining before 1-hour lock.",
+      doctorCodeFailedRemainingPlural: "Incorrect code: {remaining} attempts remaining before 1-hour lock.",
+      doctorCodeLocked: "Incorrect code: 0 attempts remaining — locked for 1 hour."
     }
   };
 
@@ -4304,14 +4313,17 @@
   const STORAGE_KEY_CUSTOM_DESTS = 'jetlag_custom_destinations';
   let toastTimer = null;
 
-  function showTzToast(msg) {
+  function showTzToast(msg, durationMs = 2800, options = {}) {
     if (!dom.tzToast) return;
     if (dom.tzToastText) dom.tzToastText.textContent = msg;
+    const iconEl = dom.tzToast.querySelector('.toast-icon');
+    if (iconEl) iconEl.textContent = options.icon || '📍';
+    dom.tzToast.classList.toggle('is-warning', !!options.warning);
     dom.tzToast.classList.add('is-visible');
     if (toastTimer) clearTimeout(toastTimer);
     toastTimer = setTimeout(() => {
       dom.tzToast.classList.remove('is-visible');
-    }, 2800);
+    }, durationMs);
   }
 
   function escapeHtml(str) {
@@ -6613,15 +6625,18 @@
 
       const registerFailedAttempt = () => {
         resetSeqState();
-        const hadCustom = !!getActiveDoctorRecord();
-        resetDoctorInfo(hadCustom);
+        resetDoctorInfo(false);
 
         const lockState = getLockState();
         const nextAttempts = lockState.failedAttempts + 1;
         if (nextAttempts >= MAX_FAILED_ATTEMPTS) {
           saveLockState({ failedAttempts: 0, lockUntil: Date.now() + LOCK_DURATION_MS });
+          showTzToast(t('doctorCodeLocked'), 5000, { icon: '🔒', warning: true });
         } else {
+          const remaining = MAX_FAILED_ATTEMPTS - nextAttempts;
           saveLockState({ failedAttempts: nextAttempts, lockUntil: 0 });
+          const msgKey = remaining === 1 ? 'doctorCodeFailedRemainingSingle' : 'doctorCodeFailedRemainingPlural';
+          showTzToast(t(msgKey).replace('{remaining}', String(remaining)), 5000, { icon: '⚠️', warning: true });
         }
       };
 
