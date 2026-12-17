@@ -2053,18 +2053,60 @@ body {
 .stage-container.is-stage-fullscreen .stage-instructions {
   margin-bottom: 4px !important;
   padding-bottom: 4px !important;
+  padding-right: calc(32px + env(safe-area-inset-right, 0px)) !important;
+  box-sizing: border-box !important;
   flex-shrink: 0 !important;
   flex-wrap: nowrap !important;
   gap: 4px !important;
   overflow-x: auto !important;
 }
 
-@media (max-width: 780px) {
+.stage-container:fullscreen .graph-zoom-controls,
+.stage-container:-webkit-full-screen .graph-zoom-controls,
+.stage-container.is-stage-fullscreen .graph-zoom-controls {
+  flex-shrink: 0 !important;
+}
+
+@media (max-width: 920px) {
   .stage-container:fullscreen .btn-shift-arrow svg,
   .stage-container:-webkit-full-screen .btn-shift-arrow svg,
   .stage-container.is-stage-fullscreen .btn-shift-arrow svg {
-    width: 38px;
-    height: 21px;
+    width: 36px;
+    height: 20px;
+  }
+
+  .stage-container:fullscreen .module-quick-nav .btn-sm,
+  .stage-container:-webkit-full-screen .module-quick-nav .btn-sm,
+  .stage-container.is-stage-fullscreen .module-quick-nav .btn-sm {
+    padding: 3px 5px;
+    font-size: 0.72rem;
+  }
+
+  .stage-container:fullscreen .btn-graph-date,
+  .stage-container:-webkit-full-screen .btn-graph-date,
+  .stage-container.is-stage-fullscreen .btn-graph-date {
+    padding: 0 5px;
+    font-size: 0.7rem;
+  }
+
+  .stage-container:fullscreen .btn-zoom,
+  .stage-container:-webkit-full-screen .btn-zoom,
+  .stage-container.is-stage-fullscreen .btn-zoom {
+    padding: 3px 5px;
+    min-width: 24px;
+  }
+
+  .stage-container:fullscreen #btn-zoom-reset,
+  .stage-container:-webkit-full-screen #btn-zoom-reset,
+  .stage-container.is-stage-fullscreen #btn-zoom-reset {
+    min-width: 38px;
+    font-size: 0.68rem;
+  }
+
+  .stage-container:fullscreen #btn-fullscreen,
+  .stage-container:-webkit-full-screen #btn-fullscreen,
+  .stage-container.is-stage-fullscreen #btn-fullscreen {
+    min-width: 28px;
   }
 }
 
@@ -2125,7 +2167,38 @@ body {
   }
   .stage-instructions {
     padding-bottom: 4px;
+    padding-right: calc(32px + env(safe-area-inset-right, 0px));
     margin-bottom: 4px;
+    flex-wrap: nowrap;
+    gap: 3px;
+    overflow-x: auto;
+    box-sizing: border-box;
+  }
+  .stage-instructions .module-quick-nav .btn-sm {
+    padding: 3px 5px;
+    font-size: 0.72rem;
+  }
+  .stage-instructions .btn-shift-arrow svg {
+    width: 36px;
+    height: 20px;
+  }
+  .stage-instructions .btn-graph-date {
+    padding: 0 5px;
+    font-size: 0.7rem;
+  }
+  .stage-instructions .graph-zoom-controls {
+    flex-shrink: 0;
+  }
+  .stage-instructions .btn-zoom {
+    padding: 3px 5px;
+    min-width: 24px;
+  }
+  .stage-instructions #btn-zoom-reset {
+    min-width: 38px;
+    font-size: 0.68rem;
+  }
+  .stage-instructions #btn-fullscreen {
+    min-width: 28px;
   }
   .drag-hint {
     display: none; /* Cache le texte d'aide pour offrir le maximum d'espace vertical au graphique */
