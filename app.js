@@ -1682,6 +1682,10 @@
     valBottomBedtime: document.getElementById('val-bottom-bedtime'),
     badgeBottomWake: document.getElementById('badge-bottom-wake'),
     valBottomWake: document.getElementById('val-bottom-wake'),
+    badgeTopTmin: document.getElementById('badge-top-tmin'),
+    valTopTmin: document.getElementById('val-top-tmin'),
+    badgeBottomTmin: document.getElementById('badge-bottom-tmin'),
+    valBottomTmin: document.getElementById('val-bottom-tmin'),
     sleepStartLabel: document.getElementById('sleep-start-label'),
     sleepEndLabel: document.getElementById('sleep-end-label'),
     timeInspector: document.getElementById('time-inspector-group'),
@@ -3210,9 +3214,9 @@
   function updateGraphElementSizes() {
     const isSmartphone = (state.displayMode === 'smartphone');
 
-    // 1. Badges des 4 coins (Endormissement et Réveil sur Ligne 1 et Ligne 2)
-    const topBadges = [dom.badgeTopBedtime, dom.badgeTopWake];
-    const bottomBadges = [dom.badgeBottomBedtime, dom.badgeBottomWake];
+    // 1. Badges des 4 coins (Endormissement et Réveil sur Ligne 1 et Ligne 2) + badges Tmin
+    const topBadges = [dom.badgeTopBedtime, dom.badgeTopWake, dom.badgeTopTmin];
+    const bottomBadges = [dom.badgeBottomBedtime, dom.badgeBottomWake, dom.badgeBottomTmin];
 
     topBadges.forEach(badge => {
       if (!badge) return;
@@ -3780,19 +3784,25 @@
 
     const bedtimeTz1 = state.moduleBedtimeHour;
     const wakeTz1 = bedtimeTz1 + state.sleepDurationHours;
+    const tminTz1 = wakeTz1 - 3.0 + state.tminShiftHours;
 
     const bedtimeTz2 = bedtimeTz1 + state.tz2Offset;
     const wakeTz2 = wakeTz1 + state.tz2Offset;
+    const tminTz2 = tminTz1 + state.tz2Offset;
 
     if (dom.valTopBedtime) dom.valTopBedtime.textContent = formatHourStr(bedtimeTz1);
     if (dom.valTopWake) dom.valTopWake.textContent = formatHourStr(wakeTz1);
     if (dom.valBottomBedtime) dom.valBottomBedtime.textContent = formatHourStr(bedtimeTz2);
     if (dom.valBottomWake) dom.valBottomWake.textContent = formatHourStr(wakeTz2);
+    if (dom.valTopTmin) dom.valTopTmin.textContent = formatHourStr(tminTz1);
+    if (dom.valBottomTmin) dom.valBottomTmin.textContent = formatHourStr(tminTz2);
 
     if (dom.badgeTopBedtime) dom.badgeTopBedtime.setAttribute('transform', `translate(${state.moduleRelSleepStartX}, 18)`);
     if (dom.badgeTopWake) dom.badgeTopWake.setAttribute('transform', `translate(${state.moduleRelSleepEndX}, 18)`);
     if (dom.badgeBottomBedtime) dom.badgeBottomBedtime.setAttribute('transform', `translate(${state.moduleRelSleepStartX}, 372)`);
     if (dom.badgeBottomWake) dom.badgeBottomWake.setAttribute('transform', `translate(${state.moduleRelSleepEndX}, 372)`);
+    if (dom.badgeTopTmin) dom.badgeTopTmin.setAttribute('transform', `translate(${state.moduleRelTminX}, 18)`);
+    if (dom.badgeBottomTmin) dom.badgeBottomTmin.setAttribute('transform', `translate(${state.moduleRelTminX}, 372)`);
 
     updateInspectorPosition();
     updateMedicalAnalysis();
@@ -5501,7 +5511,13 @@
       state.dragStartModuleHour = state.moduleBedtimeHour;
     });
 
-    // 3. Déplacement direct de Tmin sur le graphique (barre et point vert sous la ligne rouge, ±1h par pas de 15 min)
+    // 3. Déplacement direct de Tmin sur le graphique (barre et point vert sous la ligne rouge, ±2h par pas de 15 min)
+    function setTminBadgesVisible(visible) {
+      const displayVal = visible ? '' : 'none';
+      if (dom.badgeTopTmin) dom.badgeTopTmin.style.display = displayVal;
+      if (dom.badgeBottomTmin) dom.badgeBottomTmin.style.display = displayVal;
+    }
+
     function onTminPointerDown(e) {
       e.preventDefault();
       e.stopPropagation();
@@ -5513,6 +5529,8 @@
       const svgPt = getSvgCoordinates(e);
       state.dragTminStartX = svgPt.x;
       state.dragStartTminShiftHours = state.tminShiftHours;
+      updateModulePosition();
+      setTminBadgesVisible(true);
     }
 
     if (dom.tminHandle) {
@@ -5830,6 +5848,7 @@
       }
       if (state.isDraggingTmin) {
         state.isDraggingTmin = false;
+        setTminBadgesVisible(false);
         if (dom.tminHandle) dom.tminHandle.classList.remove('is-dragging');
         state.tminShiftHours = Math.round(state.tminShiftHours * 4) / 4;
         state.tminShiftHours = Math.max(-2.0, Math.min(2.0, state.tminShiftHours));
