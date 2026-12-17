@@ -1857,10 +1857,26 @@ body {
 .prc-labels {
   display: flex;
   justify-content: space-between;
+  align-items: center;
+  gap: 18px;
   font-size: 0.72rem;
-  font-weight: 700;
+  font-weight: 800;
   color: #64748b;
-  margin-top: 4px;
+  margin-top: 5px;
+}
+
+.prc-labels .label-delay {
+  color: #1d4ed8;
+  text-align: left;
+}
+
+.prc-labels .label-advance {
+  background: linear-gradient(90deg, #991b1b 0%, #dc2626 32%, #ea580c 64%, #d97706 86%, #eab308 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  -webkit-text-fill-color: transparent;
+  text-align: right;
 }
 
 .recommendation-box {
