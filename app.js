@@ -2111,7 +2111,8 @@
     const xMelDelayStart = Math.max(sleepStartRelX, tminRelX - (4.0 * PX_PER_HOUR));
     const xMelDelayEnd = sleepEndRelX + (3.0 * PX_PER_HOUR);
 
-    const moduleWidth = Math.max(sleepEndRelX + (3.2 * PX_PER_HOUR), xMelDelayEnd + 18);
+    const lightEndRelXPre = tminRelX + (6.0 * PX_PER_HOUR);
+    const moduleWidth = Math.max(sleepEndRelX + (3.2 * PX_PER_HOUR), xMelDelayEnd + 18, lightEndRelXPre + 18);
     const lightStartRelXPre = tminRelX - (10.0 * PX_PER_HOUR);
     const paperLeft = Math.max(12, Math.min(xMelStart - 25, sleepStartRelX - 35, lightStartRelXPre - 15));
     state.modulePaperLeft = paperLeft;
@@ -2318,10 +2319,11 @@
     // -10h à -7h : montée douce (faible à modérée)
     // -7h à -5h  : augmentation rapide de la sensibilité
     // -4h à -1h  : valeurs maximales (quasi-plateau)
-    // -1h à 0h   : zone rouge à risque jusqu'à Tmin, puis phase descendante inchangée
+    // -1h à 0h   : zone rouge à risque jusqu'à Tmin
+    // 0h à +4h   : descente d'avance de phase (pente conservée)
+    // +4h à +6h  : horizontalisation nette jusqu'à la ligne de base à +6h après Tmin
     const lightPeakRelX = tminRelX;
     const lx = (h) => lightPeakRelX + (h * PX_PER_HOUR);
-    const lightEndRelX = sleepEndRelX + 45;
 
     const lightCurveD = `
       M ${lx(-10)},${lightBaseY}
@@ -2330,7 +2332,8 @@
       C ${lx(-4.52)},176.7 ${lx(-4.48)},168.4 ${lx(-4)},166
       C ${lx(-3.0)},161.0 ${lx(-2.0)},${lightPeakY} ${lx(-1)},${lightPeakY}
       L ${lightPeakRelX},${lightPeakY}
-      Q ${lightPeakRelX + 60},${lightPeakY + 40} ${lightEndRelX},${lightBaseY}
+      C ${lx(1.5)},188 ${lx(3.1)},278 ${lx(4)},302
+      C ${lx(4.6)},318 ${lx(5.2)},${lightBaseY} ${lx(6)},${lightBaseY}
     `;
     dom.lightCurve.setAttribute('d', lightCurveD);
 
@@ -3854,7 +3857,7 @@
   // --- ANALYSE CHRONOBIOLOGIQUE & RECOMMANDATIONS DYNAMIQUES TRILINGUES ---
 
   function getLightAdvice(lang, inspectorHourTz2Str, deltaToTmin, isWestward, isEastward, tz2Name) {
-    if (deltaToTmin < -0.5 && deltaToTmin > -7.5) {
+    if (deltaToTmin < -1 && deltaToTmin > -10) {
       if (lang === 'nl') {
         return `
           Om <strong>${inspectorHourTz2Str}</strong> (lokale tijd) bevindt u zich <strong>VÓÓR T<sub>min</sub></strong>.<br>
@@ -3880,7 +3883,7 @@
             : `<em>⚠️ <strong>Attention contre-productif :</strong> Pour votre trajet vers l'Est (${tz2Name}), vous devez <strong>avancer</strong> votre horloge. Évitez la lumière vive à ce créneau !</em>`}
         `;
       }
-    } else if (deltaToTmin >= -0.5 && deltaToTmin <= 0.5) {
+    } else if (deltaToTmin >= -1 && deltaToTmin <= 1) {
       if (lang === 'nl') {
         return `
           Om <strong>${inspectorHourTz2Str}</strong> (lokale tijd) bevindt u zich op het niveau van <strong>T<sub>min</sub></strong> (temperatuurdal).<br>
@@ -3897,7 +3900,7 @@
           Zone d'inflexion critique : la sensibilité à la lumière bascule du retard vers l'avance.
         `;
       }
-    } else if (deltaToTmin > 0.5 && deltaToTmin < 7.5) {
+    } else if (deltaToTmin > 1 && deltaToTmin < 6) {
       if (lang === 'nl') {
         return `
           Om <strong>${inspectorHourTz2Str}</strong> (lokale tijd) bevindt u zich <strong>NA T<sub>min</sub></strong>.<br>
@@ -4128,50 +4131,55 @@
 
     const inspectorHourTz2Str = formatHourStr(state.inspectorHour + state.tz2Offset);
 
-    if (deltaToTmin < -0.5 && deltaToTmin > -7.5) {
-      // Retard de phase (avant Tmin) : aligné à GAUCHE, orange-rouge
-      // Plus on est éloigné de Tmin (-7.5h -> 0%), plus la barre est petite ;
-      // Plus on se rapproche de Tmin (-0.75h / -0.5h -> 100%), plus elle remplit tout l'espace.
-      const intensity = Math.max(0, Math.min(1, (7.5 - Math.abs(deltaToTmin)) / 6.75));
-      const pct = Math.round(intensity * 100);
+    if (deltaToTmin < -1 && deltaToTmin > -10) {
+      // Retard de phase (avant Tmin) : aligné à GAUCHE, bleu moyen -> bleu foncé
+      // Démarre à -10h (début du trait noir), atteint 100% dès le plateau (-4h) jusqu'à -1h.
+      const progress = Math.max(0, Math.min(1, (deltaToTmin + 10) / 6));
+      const pct = Math.round(progress * 100);
+      const rEnd = Math.round(59 + (30 - 59) * progress);
+      const gEnd = Math.round(130 + (58 - 130) * progress);
+      const bEnd = Math.round(246 + (138 - 246) * progress);
       dom.prcFill.className = 'prc-fill delay-fill';
       dom.prcFill.style.left = '0';
       dom.prcFill.style.right = 'auto';
       dom.prcFill.style.transform = 'none';
       dom.prcFill.style.width = `${pct}%`;
+      dom.prcFill.style.background = `linear-gradient(90deg, #3b82f6 0%, rgb(${rEnd}, ${gEnd}, ${bEnd}) 100%)`;
 
       const isWestward = effectiveOffset < 0;
       dom.lightActionText.innerHTML = getLightAdvice(state.lang, inspectorHourTz2Str, deltaToTmin, isWestward, !isWestward, state.tz2Name);
-    } else if (deltaToTmin >= -0.5 && deltaToTmin <= 0.5) {
-      // Phase de transition autour de Tmin : rien n'apparaît
-      dom.prcFill.className = 'prc-fill';
+    } else if (deltaToTmin >= -1 && deltaToTmin <= 1) {
+      // Zone critique autour de Tmin (-1h à +1h) : rouge foncé sur toute la longueur
+      dom.prcFill.className = 'prc-fill critical-fill';
       dom.prcFill.style.left = '0';
       dom.prcFill.style.right = 'auto';
       dom.prcFill.style.transform = 'none';
-      dom.prcFill.style.width = '0%';
+      dom.prcFill.style.width = '100%';
+      dom.prcFill.style.background = '';
 
       dom.lightActionText.innerHTML = getLightAdvice(state.lang, inspectorHourTz2Str, deltaToTmin, false, false, state.tz2Name);
-    } else if (deltaToTmin > 0.5 && deltaToTmin < 7.5) {
-      // Avance de phase (après Tmin) : aligné à DROITE, bleu
-      // Complète (100%) très proche de Tmin (+0.75h / +0.5h),
-      // puis diminue progressivement en s'éloignant pour disparaître par la droite (0% à +7.5h).
-      const intensity = Math.max(0, Math.min(1, (7.5 - Math.abs(deltaToTmin)) / 6.75));
-      const pct = Math.round(intensity * 100);
+    } else if (deltaToTmin > 1 && deltaToTmin < 6) {
+      // Avance de phase (après Tmin, +1h à +6h) : aligné à DROITE, dégradé rouge foncé -> jaune clair
+      // Diminue progressivement pour disparaître à +6h (fin de l'influence lumineuse).
+      const remaining = Math.max(0, Math.min(1, (6 - deltaToTmin) / 5));
+      const pct = Math.round(remaining * 100);
       dom.prcFill.className = 'prc-fill advance-fill';
       dom.prcFill.style.left = 'auto';
       dom.prcFill.style.right = '0';
       dom.prcFill.style.transform = 'none';
       dom.prcFill.style.width = `${pct}%`;
+      dom.prcFill.style.background = '';
 
       const isEastward = effectiveOffset > 0;
       dom.lightActionText.innerHTML = getLightAdvice(state.lang, inspectorHourTz2Str, deltaToTmin, !isEastward, isEastward, state.tz2Name);
     } else {
-      // Hors zone d'effet lumineux significatif : vide (0%)
+      // Hors zone d'effet lumineux significatif (<= -10h ou >= +6h) : vide (0%)
       dom.prcFill.className = 'prc-fill';
       dom.prcFill.style.left = '0';
       dom.prcFill.style.right = 'auto';
       dom.prcFill.style.transform = 'none';
       dom.prcFill.style.width = '0%';
+      dom.prcFill.style.background = '';
 
       dom.lightActionText.innerHTML = getLightAdvice(state.lang, inspectorHourTz2Str, deltaToTmin, false, false, state.tz2Name);
     }
