@@ -1056,6 +1056,52 @@ body {
   transform: translateX(11px);
 }
 
+.btn-force-west-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  height: 28px;
+  padding: 0 8px;
+  border-radius: 5px;
+  border: 1px solid #cbd5e1;
+  background: #ffffff;
+  color: #334155;
+  font-size: 0.76rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.15s ease;
+  user-select: none;
+  white-space: nowrap;
+}
+
+.btn-force-west-toggle:hover {
+  background: #fff7ed;
+  border-color: #fb923c;
+  color: #9a3412;
+}
+
+.btn-force-west-toggle.active {
+  background: #ea580c;
+  border-color: #c2410c;
+  color: #ffffff;
+}
+
+.btn-force-west-toggle.active:hover {
+  background: #c2410c;
+}
+
+.btn-force-west-toggle.active .night-toggle-switch {
+  background: #fed7aa;
+}
+
+.btn-force-west-toggle.active .night-toggle-thumb {
+  transform: translateX(11px);
+}
+
+.force-west-label {
+  line-height: 1;
+}
+
 .graph-date-wrapper {
   position: relative;
   display: inline-flex;

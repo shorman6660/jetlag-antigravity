@@ -194,6 +194,10 @@
             <span class="night-toggle-icon" aria-hidden="true">🌙</span>
             <span class="night-toggle-switch" aria-hidden="true"><span class="night-toggle-thumb"></span></span>
           </button>
+          <button id="btn-toggle-force-west" class="btn btn-sm btn-force-west-toggle" type="button" style="display: none;" title="Forcer un décalage vers l'Ouest (retard de phase) au lieu d'un décalage vers l'Est" aria-pressed="false" aria-label="Forcer le décalage vers l'Ouest">
+            <span class="force-west-label" id="force-west-label">Ouest</span>
+            <span class="night-toggle-switch" aria-hidden="true"><span class="night-toggle-thumb"></span></span>
+          </button>
           <div class="graph-date-wrapper">
             <button id="btn-graph-date" class="btn btn-sm btn-graph-date" type="button" title="Cliquer pour changer la date (calcul jour/nuit et heure d'été/hiver). Double-cliquer pour revenir à aujourd'hui.">
               <span class="graph-date-icon" aria-hidden="true">📅</span>
@@ -591,7 +595,7 @@
       <div class="notes-grid">
         <div class="note-item">
           <h4 id="rule1-title">1. Le Pivot Central : T<sub>min</sub></h4>
-          <p id="rule1-text">Le creux thermique corporel (noté <strong>T<sub>min</sub></strong> sur la ligne verte) est le pivot de l'horloge interne. Il se produit exactement 2 heures avant le réveil spontané habituel (soit vers 06h00 pour un réveil à 08h00).</p>
+          <p id="rule1-text">Le creux thermique corporel (noté <strong>T<sub>min</sub></strong> sur la ligne verte) est le pivot de l'horloge interne. Il se produit exactement 3 heures avant le réveil spontané habituel (soit vers 05h00 pour un réveil à 08h00).</p>
         </div>
         <div class="note-item">
           <h4 id="rule2-title">2. Lumière Avant T<sub>min</sub> = Retard de phase</h4>

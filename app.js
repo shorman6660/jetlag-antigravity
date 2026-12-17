@@ -61,8 +61,10 @@
     // Durée de sommeil ajustable entre 5 et 12 heures (valeur par défaut : 9h00)
     sleepDurationHours: 9.0,
     
-    // Décalage personnalisé de Tmin par rapport aux 2h avant réveil : de -2.0h à +2.0h par pas de 0.25h (15 minutes)
+    // Décalage personnalisé de Tmin par rapport aux 3h avant réveil : de -2.0h à +2.0h par pas de 0.25h (15 minutes)
     tminShiftHours: 0.0,
+    // Décalage forcé vers l'Ouest (-(24 - E)) pour un vol vers l'Est entre 8h et < 12h
+    forceWestShift: false,
     
     // Heure de l'inspecteur vertical (ligne repère bleue)
     inspectorHour: 18, // 18h00 par défaut
@@ -213,7 +215,7 @@
       melatoninTipTitle: "Recommandation pour le décalage actuel ({offset}) :",
       rulesTitle: "Règles d'Or Chronobiologiques du Dr Stéphane Horman",
       rule1Title: "1. Le Pivot Central : T<sub>min</sub>",
-      rule1Text: "Le creux thermique corporel (noté <strong>T<sub>min</sub></strong> sur la ligne verte) est le pivot de l'horloge interne. Il se produit exactement 2 heures avant le réveil spontané habituel (soit vers 06h00 pour un réveil à 08h00).",
+      rule1Text: "Le creux thermique corporel (noté <strong>T<sub>min</sub></strong> sur la ligne verte) est le pivot de l'horloge interne. Il se produit exactement 3 heures avant le réveil spontané habituel (soit vers 05h00 pour un réveil à 08h00).",
       rule2Title: "2. Lumière Avant T<sub>min</sub> = Retard de phase",
       rule2Text: "Toute lumière vive reçue <em>avant</em> T<sub>min</sub> déplace l'horloge vers la gauche (retard), parfait pour s'adapter à un vol vers l'Ouest (Europe ➔ Amérique).",
       rule3Title: "3. Lumière Après T<sub>min</sub> = Avance de phase",
@@ -293,6 +295,10 @@
       labelTravelDate: "Date du voyage / séjour :",
       nightToggleTitleOn: "Masquer la bande sombre de nuit (lever / coucher du soleil)",
       nightToggleTitleOff: "Afficher la bande sombre de nuit (lever / coucher du soleil)",
+      forceWestLabel: "Ouest",
+      forceWestShort: "Ouest forcé",
+      forceWestTitleOff: "Décalage Est ({east}). Cliquer pour forcer un décalage vers l'Ouest ({west}).",
+      forceWestTitleOn: "Décalage forcé vers l'Ouest actif ({west} au lieu de {east}). Cliquer pour revenir vers l'Est.",
       graphDateTitle: "Cliquer pour choisir la date (jour/nuit et heure d'été/hiver). Double-cliquer pour revenir à aujourd'hui.",
       graphDateResetToast: "Date réinitialisée à aujourd'hui",
       sunRiseLabel: "Lever",
@@ -414,7 +420,7 @@
       melatoninTipTitle: "Aanbeveling voor huidig tijdsverschil ({offset}):",
       rulesTitle: "Gouden Chronobiologische Regels van Dr. Stéphane Horman",
       rule1Title: "1. Het Centrale Scharnierpunt: T<sub>min</sub>",
-      rule1Text: "Het lichaamstemperatuurdal (aangeduid als <strong>T<sub>min</sub></strong> op de groene lijn) is het scharnierpunt van de interne klok. Het treedt exact 2 uur vóór het gebruikelijke ontwaken op (rond 06u00 voor een ontwaken om 08u00).",
+      rule1Text: "Het lichaamstemperatuurdal (aangeduid als <strong>T<sub>min</sub></strong> op de groene lijn) is het scharnierpunt van de interne klok. Het treedt exact 3 uur vóór het gebruikelijke ontwaken op (rond 05u00 voor een ontwaken om 08u00).",
       rule2Title: "2. Licht Vóór T<sub>min</sub> = Fasevertraging",
       rule2Text: "Helder licht dat <em>vóór</em> T<sub>min</sub> wordt ontvangen, verschuift de klok naar links (vertraging), ideaal om aan te passen aan een vlucht naar het Westen (Europa ➔ Amerika).",
       rule3Title: "3. Licht Na T<sub>min</sub> = Fasevervroeging",
@@ -493,6 +499,10 @@
       labelTravelDate: "Reisdatum / verblijf :",
       nightToggleTitleOn: "Donkere nachtband verbergen (zonsopgang / zonsondergang)",
       nightToggleTitleOff: "Donkere nachtband weergeven (zonsopgang / zonsondergang)",
+      forceWestLabel: "West",
+      forceWestShort: "West geforceerd",
+      forceWestTitleOff: "Oost-verschuiving ({east}). Klik om een verschuiving naar het Westen te forceren ({west}).",
+      forceWestTitleOn: "Geforceerde verschuiving naar het Westen actief ({west} i.p.v. {east}). Klik om terug naar het Oosten te gaan.",
       graphDateTitle: "Klik om de datum te kiezen (dag/nacht en zomer-/wintertijd). Dubbelklik voor vandaag.",
       graphDateResetToast: "Datum teruggezet op vandaag",
       sunRiseLabel: "Zonsopgang",
@@ -614,7 +624,7 @@
       melatoninTipTitle: "Recommendation for current offset ({offset}):",
       rulesTitle: "Dr. Stéphane Horman's Golden Chronobiological Rules",
       rule1Title: "1. The Central Pivot: T<sub>min</sub>",
-      rule1Text: "The core body temperature nadir (marked <strong>T<sub>min</sub></strong> on the green line) is the central pivot of the circadian clock. It occurs exactly 2 hours before habitual awakening (around 06:00 for an 08:00 wake-up).",
+      rule1Text: "The core body temperature nadir (marked <strong>T<sub>min</sub></strong> on the green line) is the central pivot of the circadian clock. It occurs exactly 3 hours before habitual awakening (around 05:00 for an 08:00 wake-up).",
       rule2Title: "2. Light Before T<sub>min</sub> = Phase Delay",
       rule2Text: "Bright light received <em>before</em> T<sub>min</sub> shifts the circadian clock to the left (delay), perfect for adapting to a westward flight (Europe ➔ America).",
       rule3Title: "3. Light After T<sub>min</sub> = Phase Advance",
@@ -693,6 +703,10 @@
       labelTravelDate: "Travel / stay date :",
       nightToggleTitleOn: "Hide dark night band (sunrise / sunset)",
       nightToggleTitleOff: "Show dark night band (sunrise / sunset)",
+      forceWestLabel: "West",
+      forceWestShort: "Forced West",
+      forceWestTitleOff: "Eastward shift ({east}). Click to force a Westward shift ({west}).",
+      forceWestTitleOn: "Forced Westward shift active ({west} instead of {east}). Click to return to Eastward shift.",
       graphDateTitle: "Click to change date (day/night and DST). Double-click to reset to today.",
       graphDateResetToast: "Date reset to today",
       sunRiseLabel: "Sunrise",
@@ -1785,6 +1799,8 @@
     axisNightBandsGroup: document.getElementById('axis-night-bands-group'),
     axis2SolarTitle: document.getElementById('axis2-solar-title'),
     btnToggleNightBands: document.getElementById('btn-toggle-night-bands'),
+    btnToggleForceWest: document.getElementById('btn-toggle-force-west'),
+    forceWestLabel: document.getElementById('force-west-label'),
     btnGraphDate: document.getElementById('btn-graph-date'),
     graphDateText: document.getElementById('graph-date-text'),
     graphDateInput: document.getElementById('graph-date-input'),
@@ -2073,9 +2089,9 @@
     // Fin de sommeil (Réveil) calculée d'après la durée de sommeil choisie (5h à 12h)
     const sleepEndRelX = sleepStartRelX + (state.sleepDurationHours * PX_PER_HOUR);
 
-    // Creux thermique Tmin effectif : basé initialement sur 2 heures avant le réveil
+    // Creux thermique Tmin effectif : basé initialement sur 3 heures avant le réveil
     // avec ajustement fin par pas de 15 minutes (tminShiftHours entre -2h et +2h)
-    const tminRelX = sleepEndRelX - (2.0 * PX_PER_HOUR) + (state.tminShiftHours * PX_PER_HOUR);
+    const tminRelX = sleepEndRelX - (3.0 * PX_PER_HOUR) + (state.tminShiftHours * PX_PER_HOUR);
 
     // Définition des coordonnées de la courbe PRC de Mélatonine (Lewy et al., Burgess & Eastman)
     // 1. Phase d'avance (trait continu) : pic exactement à 5h avant le coucher (ex. 18h00 pour un coucher à 23h00)
@@ -2427,7 +2443,7 @@
   function getEffectiveTminHour(axis = state.activeSnappedAxis) {
     const bedtime = (axis === 2) ? (state.moduleBedtimeHour + state.tz2Offset) : state.moduleBedtimeHour;
     const wake = bedtime + state.sleepDurationHours;
-    return wake - 2.0 + state.tminShiftHours;
+    return wake - 3.0 + state.tminShiftHours;
   }
 
   /**
@@ -2552,11 +2568,32 @@
     saveSleepPreferences();
   }
 
+  function canForceWestShift(offset = state.tz2Offset) {
+    return typeof offset === 'number' && offset >= 8 && offset < 12;
+  }
+
+  function isForcedWestActive() {
+    return !!state.forceWestShift && canForceWestShift(state.tz2Offset);
+  }
+
+  function getEffectiveJetLagOffset() {
+    if (isForcedWestActive()) {
+      return -(24 - state.tz2Offset);
+    }
+    return state.tz2Offset;
+  }
+
   /**
    * Met à jour l'affichage du badge de vol et du texte du bouton d'inversion selon la langue
    */
   function updateFlightDirectionUI() {
-    const offsetStr = formatOffsetLabel(state.tz2Offset, state.lang);
+    if (!canForceWestShift(state.tz2Offset) && state.forceWestShift) {
+      state.forceWestShift = false;
+    }
+    const rawOffsetStr = formatOffsetLabel(state.tz2Offset, state.lang);
+    const offsetStr = isForcedWestActive()
+      ? `${rawOffsetStr} ➔ ${formatOffsetLabel(getEffectiveJetLagOffset(), state.lang)}`
+      : rawOffsetStr;
     
     if (state.isReturnFlight) {
       if (dom.swapBtnText) dom.swapBtnText.textContent = t('swapBtnReturn');
@@ -2776,16 +2813,22 @@
       return;
     }
 
+    if (!canForceWestShift(state.tz2Offset) && state.forceWestShift) {
+      state.forceWestShift = false;
+    }
+    const effectiveOffset = getEffectiveJetLagOffset();
+    const forcedWest = isForcedWestActive();
+
     const oldAxis = state.activeSnappedAxis;
     state.activeSnappedAxis = axis;
 
     if (isExplicitClick) {
       if (oldAxis === 1 && axis === 2) {
-        state.moduleBedtimeHour = state.moduleBedtimeHour - state.tz2Offset;
+        state.moduleBedtimeHour = state.moduleBedtimeHour - effectiveOffset;
         state.savedBedtimeHourTz2 = state.savedBedtimeHourTz1;
         state.hasCustomTz2Schedule = true;
       } else if (oldAxis === 2 && axis === 1) {
-        state.moduleBedtimeHour = state.moduleBedtimeHour + state.tz2Offset;
+        state.moduleBedtimeHour = state.moduleBedtimeHour + effectiveOffset;
         state.savedBedtimeHourTz1 = state.savedBedtimeHourTz2;
       }
     } else {
@@ -2795,17 +2838,24 @@
       
       let rawBedtime;
       if (axis === 2) {
-        rawBedtime = targetBedtime - state.tz2Offset;
+        rawBedtime = targetBedtime - effectiveOffset;
       } else {
         rawBedtime = targetBedtime;
       }
       state.moduleBedtimeHour = rawBedtime;
     }
 
-    // Normaliser sur la fenêtre courante de 36 heures (de startHour + 0.5h à startHour + 24.5h)
+    // Normaliser sur la fenêtre courante de 36 heures
     const winStart = getTimelineStartHour();
-    while (state.moduleBedtimeHour < winStart + 0.5) state.moduleBedtimeHour += 24;
-    while (state.moduleBedtimeHour > winStart + 24.5) state.moduleBedtimeHour -= 24;
+    if (forcedWest && axis === 2) {
+      // Conserver le glissement vers la droite du graphique (décalage forcé vers l'Ouest)
+      const dragBounds = getModuleDragBounds(winStart);
+      while (state.moduleBedtimeHour < dragBounds.min) state.moduleBedtimeHour += 24;
+      while (state.moduleBedtimeHour > dragBounds.max) state.moduleBedtimeHour -= 24;
+    } else {
+      while (state.moduleBedtimeHour < winStart + 0.5) state.moduleBedtimeHour += 24;
+      while (state.moduleBedtimeHour > winStart + 24.5) state.moduleBedtimeHour -= 24;
+    }
 
     updateSnapButtonsUI();
     updateModulePosition();
@@ -3844,15 +3894,54 @@
     }
   }
 
-  function getMelatoninAdvice(lang, isReturnFlight, tz2Offset, tz1Name, tz2Name, bedtimeTz1) {
+  function getMelatoninAdvice(lang, isReturnFlight, tz2Offset, tz1Name, tz2Name, bedtimeTz1, isForcedWest = false, rawEastOffset = tz2Offset) {
     const offsetStr = formatOffsetLabel(tz2Offset, lang);
     const absOffsetStr = formatOffsetLabel(Math.abs(tz2Offset), lang);
+    const rawEastStr = formatOffsetLabel(rawEastOffset, lang);
 
     // Effet maximum de la mélatonine : 5h avant l'heure de coucher sur la ligne d'origine (± 30 min)
     const melPeakTz1 = bedtimeTz1 - 5.0;
     const melStartStr = formatHourStr(melPeakTz1 - 0.5);
     const melEndStr = formatHourStr(melPeakTz1 + 0.5);
     const melPeakStr = formatHourStr(melPeakTz1);
+
+    if (isForcedWest) {
+      if (isReturnFlight) {
+        if (lang === 'nl') {
+          return `
+            🔄 <strong>Protocol Terugvlucht met Geforceerde Verschuiving naar het Westen (${tz1Name} ➔ ${tz2Name}, ${offsetStr} i.p.v. ${rawEastStr}):</strong><br>
+            U kiest ervoor de interne klok te <strong>vertragen</strong> met ${absOffsetStr} (24u − ${rawEastStr.replace('+', '')}) in plaats van te vervroegen. Melatonine is niet prioritair. Zoek 's avonds (vóór T<sub>min</sub>) fel licht op om T<sub>min</sub> geleidelijk naar rechts (Westen) te verschuiven en vermijd fel ochtendlicht vlak na T<sub>min</sub>.
+          `;
+        } else if (lang === 'en') {
+          return `
+            🔄 <strong>Return Flight Protocol with Forced Westward Shift (${tz1Name} ➔ ${tz2Name}, ${offsetStr} instead of ${rawEastStr}):</strong><br>
+            You chose to <strong>delay</strong> the internal clock by ${absOffsetStr} (24h − ${rawEastStr.replace('+', '')}) instead of advancing it. Melatonin is not a priority. Seek bright evening light (before T<sub>min</sub>) to gradually shift T<sub>min</sub> rightward (westward) and avoid bright morning light right after T<sub>min</sub>.
+          `;
+        } else {
+          return `
+            🔄 <strong>Protocole Vol Retour en Décalage Forcé vers l'Ouest (${tz1Name} ➔ ${tz2Name}, ${offsetStr} au lieu de ${rawEastStr}) :</strong><br>
+            Vous choisissez de <strong>retarder</strong> l'horloge interne de ${absOffsetStr} (24h − ${rawEastStr.replace('+', '')}) plutôt que de l'avancer. La mélatonine n'est pas prioritaire. Privilégiez une exposition à la lumière vive en soirée (avant T<sub>min</sub>) pour décaler progressivement T<sub>min</sub> vers la droite (Ouest) et évitez la lumière vive matinale juste après T<sub>min</sub>.
+          `;
+        }
+      } else {
+        if (lang === 'nl') {
+          return `
+            ✈️ <strong>Heenvlucht met Geforceerde Verschuiving naar het Westen (${tz1Name} ➔ ${tz2Name}, ${offsetStr} i.p.v. ${rawEastStr}):</strong><br>
+            U kiest ervoor de interne klok te <strong>vertragen</strong> met ${absOffsetStr} (24u − ${rawEastStr.replace('+', '')}) in plaats van te vervroegen naar het Oosten. Melatonine is niet prioritair omdat het verlengen van de dag fysiologisch gemakkelijker is. Hoogste prioriteit: zoek natuurlijk licht op vóór T<sub>min</sub> (late namiddag / avond) om T<sub>min</sub> te vertragen en vermijd fel licht vlak na T<sub>min</sub>.
+          `;
+        } else if (lang === 'en') {
+          return `
+            ✈️ <strong>Outbound Flight with Forced Westward Shift (${tz1Name} ➔ ${tz2Name}, ${offsetStr} instead of ${rawEastStr}):</strong><br>
+            You chose to <strong>delay</strong> the internal clock by ${absOffsetStr} (24h − ${rawEastStr.replace('+', '')}) instead of advancing it eastward. Melatonin is not a priority as extending the day occurs more naturally. Top priority: expose yourself to bright light before T<sub>min</sub> (late afternoon / evening) to delay T<sub>min</sub>, and avoid bright light right after T<sub>min</sub>.
+          `;
+        } else {
+          return `
+            ✈️ <strong>Vol Aller en Décalage Forcé vers l'Ouest (${tz1Name} ➔ ${tz2Name}, ${offsetStr} au lieu de ${rawEastStr}) :</strong><br>
+            Vous choisissez de <strong>retarder</strong> l'horloge interne de ${absOffsetStr} (24h − ${rawEastStr.replace('+', '')}) plutôt que de l'avancer vers l'Est. La mélatonine n'est pas prioritaire car allonger la journée se fait plus naturellement. Priorité absolue : s'exposer à la lumière vive avant T<sub>min</sub> (fin d'après-midi / soirée) pour retarder T<sub>min</sub>, et éviter la lumière vive juste après T<sub>min</sub>.
+          `;
+        }
+      }
+    }
 
     if (isReturnFlight) {
       if (tz2Offset > 0) {
@@ -3947,14 +4036,22 @@
   }
 
   function updateMedicalAnalysis() {
+    if (!canForceWestShift(state.tz2Offset) && state.forceWestShift) {
+      state.forceWestShift = false;
+    }
+    updateForceWestToggleUI();
+
+    const effectiveOffset = getEffectiveJetLagOffset();
+    const forcedWest = isForcedWestActive();
+
     const bedtimeTz1 = state.moduleBedtimeHour;
     const wakeTz1 = bedtimeTz1 + state.sleepDurationHours;
 
     const bedtimeTz2 = (bedtimeTz1 + state.tz2Offset);
     const wakeTz2 = (wakeTz1 + state.tz2Offset);
 
-    // Tmin est initialement basé sur une différence de 2 heures avant le réveil
-    const tminTz1 = wakeTz1 - 2.0 + state.tminShiftHours;
+    // Tmin est initialement basé sur une différence de 3 heures avant le réveil
+    const tminTz1 = wakeTz1 - 3.0 + state.tminShiftHours;
     const tminTz2 = (tminTz1 + state.tz2Offset);
 
     dom.dispTz1Time.textContent = formatHourStr(bedtimeTz1);
@@ -3970,11 +4067,13 @@
     dom.dispTz1State.textContent = `${t('sleepDurationPrefix')} ${durStr} (${bedtimeLabel} ${formatHourStr(bedtimeTz1)} - ${wakeLabel} ${formatHourStr(wakeTz1)})`;
     
     // Badge de décalage
-    const offsetFormatted = formatOffsetLabel(state.tz2Offset, state.lang);
-    const offsetStrCompact = offsetFormatted;
-    dom.dispTz2Delta.textContent = `${t('timeDifferencePrefix')} ${offsetFormatted}`;
-    if (dom.tz2OffsetBadge) dom.tz2OffsetBadge.textContent = offsetFormatted;
-    if (dom.melatoninCurrentOffset) dom.melatoninCurrentOffset.textContent = offsetFormatted;
+    const rawOffsetFormatted = formatOffsetLabel(state.tz2Offset, state.lang);
+    const effectiveOffsetFormatted = formatOffsetLabel(effectiveOffset, state.lang);
+    dom.dispTz2Delta.textContent = forcedWest
+      ? `${t('timeDifferencePrefix')} ${rawOffsetFormatted} ➔ ${effectiveOffsetFormatted} (${t('forceWestShort')})`
+      : `${t('timeDifferencePrefix')} ${rawOffsetFormatted}`;
+    if (dom.tz2OffsetBadge) dom.tz2OffsetBadge.textContent = rawOffsetFormatted;
+    if (dom.melatoninCurrentOffset) dom.melatoninCurrentOffset.textContent = effectiveOffsetFormatted;
     updateTz2StepButtons();
 
     // Heure de Tmin
@@ -4001,7 +4100,7 @@
       dom.prcFill.style.transform = 'none';
       dom.prcFill.style.width = `${pct}%`;
 
-      const isWestward = state.tz2Offset < 0;
+      const isWestward = effectiveOffset < 0;
       dom.lightActionText.innerHTML = getLightAdvice(state.lang, inspectorHourTz2Str, deltaToTmin, isWestward, !isWestward, state.tz2Name);
     } else if (deltaToTmin >= -0.5 && deltaToTmin <= 0.5) {
       // Phase de transition autour de Tmin : rien n'apparaît
@@ -4024,7 +4123,7 @@
       dom.prcFill.style.transform = 'none';
       dom.prcFill.style.width = `${pct}%`;
 
-      const isEastward = state.tz2Offset > 0;
+      const isEastward = effectiveOffset > 0;
       dom.lightActionText.innerHTML = getLightAdvice(state.lang, inspectorHourTz2Str, deltaToTmin, !isEastward, isEastward, state.tz2Name);
     } else {
       // Hors zone d'effet lumineux significatif : vide (0%)
@@ -4038,9 +4137,9 @@
     }
 
     // Conseils personnalisés pour la mélatonine
-    dom.melatoninCurrentTipText.innerHTML = getMelatoninAdvice(state.lang, state.isReturnFlight, state.tz2Offset, state.tz1Name, state.tz2Name, bedtimeTz1);
+    dom.melatoninCurrentTipText.innerHTML = getMelatoninAdvice(state.lang, state.isReturnFlight, effectiveOffset, state.tz1Name, state.tz2Name, bedtimeTz1, forcedWest, state.tz2Offset);
     if (dom.melatoninCurrentTipTitle) {
-      dom.melatoninCurrentTipTitle.textContent = t('melatoninTipTitle').replace('{offset}', offsetStrCompact);
+      dom.melatoninCurrentTipTitle.textContent = t('melatoninTipTitle').replace('{offset}', effectiveOffsetFormatted);
     }
 
     // Mise à jour des étiquettes de noms
@@ -4418,6 +4517,28 @@
     dom.btnToggleNightBands.setAttribute('title', isOn ? t('nightToggleTitleOn') : t('nightToggleTitleOff'));
   }
 
+  function updateForceWestToggleUI() {
+    if (!dom.btnToggleForceWest) return;
+    const eligible = canForceWestShift(state.tz2Offset);
+    if (!eligible) {
+      dom.btnToggleForceWest.style.display = 'none';
+      dom.btnToggleForceWest.classList.remove('active');
+      dom.btnToggleForceWest.setAttribute('aria-pressed', 'false');
+      return;
+    }
+    const isOn = isForcedWestActive();
+    const eastStr = formatOffsetLabel(state.tz2Offset, state.lang);
+    const westStr = formatOffsetLabel(-(24 - state.tz2Offset), state.lang);
+    dom.btnToggleForceWest.style.display = 'inline-flex';
+    dom.btnToggleForceWest.classList.toggle('active', isOn);
+    dom.btnToggleForceWest.setAttribute('aria-pressed', isOn ? 'true' : 'false');
+    if (dom.forceWestLabel) {
+      dom.forceWestLabel.textContent = `${t('forceWestLabel')} (${westStr})`;
+    }
+    const titleTpl = isOn ? t('forceWestTitleOn') : t('forceWestTitleOff');
+    dom.btnToggleForceWest.setAttribute('title', titleTpl.replace('{east}', eastStr).replace('{west}', westStr));
+  }
+
   function updateTzDateUI() {
     if (!state.travelDate) {
       state.travelDate = getTodayIsoDate();
@@ -4437,6 +4558,7 @@
       dom.btnGraphDate.setAttribute('title', t('graphDateTitle'));
     }
     updateNightBandsToggleUI();
+    updateForceWestToggleUI();
     if (dom.tzSeasonBadge) {
       const activeDate = getActiveTravelDate();
       const refMin = getTzOffsetMinutes(state.refTz, activeDate);
@@ -6142,6 +6264,20 @@
         } catch (_) {}
         updateNightBandsToggleUI();
         renderAxesAndTicks();
+      });
+    }
+
+    if (dom.btnToggleForceWest) {
+      dom.btnToggleForceWest.addEventListener('click', () => {
+        if (!canForceWestShift(state.tz2Offset)) return;
+        state.forceWestShift = !state.forceWestShift;
+        updateForceWestToggleUI();
+        updateFlightDirectionUI();
+        if (state.activeSnappedAxis === 2) {
+          snapToAxis(2, false);
+        } else {
+          updateMedicalAnalysis();
+        }
       });
     }
 
