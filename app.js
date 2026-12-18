@@ -2812,6 +2812,46 @@
   }
 
   /**
+   * Sauvegarde la ville de destination (Ligne 2) dans localStorage, quel que soit l'état du cadenas
+   */
+  function saveTz2Destination() {
+    try {
+      if (state.tz2Name && state.tz2Name.trim() !== '') {
+        localStorage.setItem('jetlag_tz2_name', state.tz2Name.trim());
+        localStorage.setItem('jetlag_tz2_offset', String(state.tz2BaseOffset));
+        if (state.tz2Iana) {
+          localStorage.setItem('jetlag_tz2_iana', state.tz2Iana);
+        } else {
+          localStorage.removeItem('jetlag_tz2_iana');
+        }
+      }
+    } catch (_) {}
+  }
+
+  /**
+   * Restaure la dernière ville de destination (Ligne 2) mémorisée, quel que soit l'état du cadenas
+   */
+  function loadTz2Destination() {
+    try {
+      const savedTz2Name = localStorage.getItem('jetlag_tz2_name');
+      const savedTz2Offset = localStorage.getItem('jetlag_tz2_offset');
+      const savedTz2Iana = localStorage.getItem('jetlag_tz2_iana');
+      if (savedTz2Name && savedTz2Name.trim() !== '') {
+        state.tz2Name = savedTz2Name.trim();
+        state.tz2Iana = savedTz2Iana || getCityIana(state.tz2Name) || null;
+        if (state.tz2Iana) {
+          CITY_IANA_MAP[state.tz2Name] = state.tz2Iana;
+        }
+        if (savedTz2Offset !== null && !isNaN(parseFloat(savedTz2Offset))) {
+          state.tz2BaseOffset = parseFloat(savedTz2Offset);
+        }
+        state.tz2Offset = state.tz2BaseOffset - state.tz1BaseOffset;
+        if (dom.inputTz2) dom.inputTz2.value = state.tz2Name;
+      }
+    } catch (_) {}
+  }
+
+  /**
    * Cale le module sur l'axe demandé (1: Ligne 1 / Référence, 2: Ligne 2 / Destination)
    * @param {number} axis - 1 ou 2
    * @param {boolean} isExplicitClick - true s'il s'agit d'un clic utilisateur sur l'un des boutons de calage
@@ -4833,6 +4873,7 @@
     state.isReturnFlight = false;
 
     if (dom.inputTz2) dom.inputTz2.value = state.tz2Name;
+    saveTz2Destination();
 
     if (isCustom) {
       if (state.customBasedOnIana) {
@@ -7124,6 +7165,7 @@
     loadDoctorInfo();
     loadControlsExpandedPreference();
     loadSleepPreferences();
+    loadTz2Destination();
     loadSavedCustomDestinations();
     state.showNightBands = true;
     state.travelDate = getTodayIsoDate();
