@@ -228,8 +228,9 @@
       axis1LockTitleUnlocked: "Ligne 1 déverrouillée (la dernière ville sélectionnée sera mémorisée au prochain démarrage)",
       axis1InputTitleUnlocked: "Cliquer pour choisir le fuseau horaire de référence",
       tz1LockedToast: "🔒 Ligne 1 verrouillée sur la Belgique. Cliquez sur le cadenas pour déverrouiller et modifier.",
-      tz1LockClosedToast: "🔒 Ligne 1 verrouillée : référence fixée par défaut sur la Belgique.",
-      tz1LockOpenedToast: "🔓 Ligne 1 déverrouillée : votre dernière ville sélectionnée sera mémorisée.",
+      tz1LockClosedToast: "🔒 Ligne 1 verrouillée : sélection d'une nouvelle ville bloquée.",
+      tz1LockOpenedToast: "🔓 Ligne 1 déverrouillée : vous pouvez sélectionner une nouvelle ville.",
+      graphSwapBtnText: "Inverser",
       tzModalTitleTz1: "Sélection du Pays / Ville de Départ (Ligne 1)",
       tzModalSubtitleTz1: "Fonctionne 100% hors-ligne (sans Internet) &bull; Ville ou pays de départ",
       tz1ToastApplied: "Ville de départ définie :",
@@ -432,8 +433,9 @@
       axis1LockTitleUnlocked: "Lijn 1 ontgrendeld (de laatst gekozen stad wordt onthouden bij het opstarten)",
       axis1InputTitleUnlocked: "Klik om de referentietijdzone te kiezen",
       tz1LockedToast: "🔒 Lijn 1 vergrendeld op België. Klik op het hangslot om te ontgrendelen en te wijzigen.",
-      tz1LockClosedToast: "🔒 Lijn 1 vergrendeld: referentie standaard vastgezet op België.",
-      tz1LockOpenedToast: "🔓 Lijn 1 ontgrendeld: uw laatst gekozen stad wordt onthouden.",
+      tz1LockClosedToast: "🔒 Lijn 1 vergrendeld: selectie van een nieuwe stad geblokkeerd.",
+      tz1LockOpenedToast: "🔓 Lijn 1 ontgrendeld: u kunt een nieuwe stad selecteren.",
+      graphSwapBtnText: "Omkeren",
       tzModalTitleTz1: "Selectie Vertrekland / -stad (Lijn 1)",
       tzModalSubtitleTz1: "Werkt 100% offline (geen internet vereist) &bull; Vertrekstad of -land",
       tz1ToastApplied: "Vertrekstad ingesteld op:",
@@ -636,8 +638,9 @@
       axis1LockTitleUnlocked: "Line 1 unlocked (last chosen city will be remembered on startup)",
       axis1InputTitleUnlocked: "Click to choose reference timezone",
       tz1LockedToast: "🔒 Line 1 locked on Belgium. Click padlock to unlock and change.",
-      tz1LockClosedToast: "🔒 Line 1 locked: reference fixed by default to Belgium.",
-      tz1LockOpenedToast: "🔓 Line 1 unlocked: your last selected city will be remembered.",
+      tz1LockClosedToast: "🔒 Line 1 locked: selecting a new city is blocked.",
+      tz1LockOpenedToast: "🔓 Line 1 unlocked: you can now select a new city.",
+      graphSwapBtnText: "Swap",
       tzModalTitleTz1: "Selection of Departure Country / City (Line 1)",
       tzModalSubtitleTz1: "Works 100% offline (no internet required) &bull; Departure city or country",
       tz1ToastApplied: "Departure city set to:",
@@ -1617,6 +1620,8 @@
     axis2DragHandle: document.getElementById('axis2-drag-handle'),
     axis2DragHandleText: document.getElementById('axis2-drag-handle-text'),
     btnSwapLines: document.getElementById('btn-swap-lines'),
+    btnGraphSwapLines: document.getElementById('btn-graph-swap-lines'),
+    graphSwapBtnText: document.getElementById('graph-swap-btn-text'),
     swapBtnText: document.getElementById('swap-btn-text'),
     flightDirectionBadge: document.getElementById('flight-direction-badge'),
     verticalConnectors: document.getElementById('vertical-connectors-group'),
@@ -2603,6 +2608,8 @@
       ? `${rawOffsetStr} ➔ ${formatOffsetLabel(getEffectiveJetLagOffset(), state.lang)}`
       : rawOffsetStr;
     
+    if (dom.graphSwapBtnText) dom.graphSwapBtnText.textContent = t('graphSwapBtnText');
+
     if (state.isReturnFlight) {
       if (dom.swapBtnText) dom.swapBtnText.textContent = t('swapBtnReturn');
       if (dom.flightDirectionBadge) {
@@ -2610,6 +2617,7 @@
         dom.flightDirectionBadge.classList.add('return-flight');
       }
       if (dom.btnSwapLines) dom.btnSwapLines.classList.add('active-return');
+      if (dom.btnGraphSwapLines) dom.btnGraphSwapLines.classList.add('active-return');
     } else {
       if (dom.swapBtnText) dom.swapBtnText.textContent = t('swapBtnAller');
       if (dom.flightDirectionBadge) {
@@ -2617,6 +2625,7 @@
         dom.flightDirectionBadge.classList.remove('return-flight');
       }
       if (dom.btnSwapLines) dom.btnSwapLines.classList.remove('active-return');
+      if (dom.btnGraphSwapLines) dom.btnGraphSwapLines.classList.remove('active-return');
     }
   }
 
@@ -2777,30 +2786,22 @@
       // Statut de verrouillage de Ligne 1 (Référence)
       try {
         const tz1LockedRaw = localStorage.getItem('jetlag_tz1_locked');
-        state.isTz1Locked = (tz1LockedRaw === null) ? true : (tz1LockedRaw === '1');
+        state.isTz1Locked = (tz1LockedRaw === null) ? true : (tz1LockedRaw === 'true' || tz1LockedRaw === '1');
 
-        if (state.isTz1Locked) {
-          // Si fermé (verrouillé) : la valeur par défaut à l'ouverture est TOUJOURS la Belgique
-          state.tz1Name = 'Bel.';
-          state.tz1BaseOffset = 0;
-          state.tz1Iana = 'Europe/Brussels';
+        const savedTz1Name = localStorage.getItem('jetlag_tz1_name');
+        const savedTz1Offset = localStorage.getItem('jetlag_tz1_offset');
+        const savedTz1Iana = localStorage.getItem('jetlag_tz1_iana');
+        if (savedTz1Name && savedTz1Name.trim() !== '') {
+          state.tz1Name = savedTz1Name.trim();
+          state.tz1Iana = savedTz1Iana || getCityIana(state.tz1Name) || 'Europe/Brussels';
         } else {
-          // Si ouvert (déverrouillé) : la valeur par défaut est le dernier choix enregistré
-          const savedTz1Name = localStorage.getItem('jetlag_tz1_name');
-          const savedTz1Offset = localStorage.getItem('jetlag_tz1_offset');
-          const savedTz1Iana = localStorage.getItem('jetlag_tz1_iana');
-          if (savedTz1Name && savedTz1Name.trim() !== '') {
-            state.tz1Name = savedTz1Name.trim();
-            state.tz1Iana = savedTz1Iana || getCityIana(state.tz1Name) || 'Europe/Brussels';
-          } else {
-            state.tz1Name = 'Bel.';
-            state.tz1Iana = 'Europe/Brussels';
-          }
-          if (savedTz1Offset !== null && !isNaN(parseFloat(savedTz1Offset))) {
-            state.tz1BaseOffset = parseFloat(savedTz1Offset);
-          } else {
-            state.tz1BaseOffset = 0;
-          }
+          state.tz1Name = 'Bel.';
+          state.tz1Iana = 'Europe/Brussels';
+        }
+        if (savedTz1Offset !== null && !isNaN(parseFloat(savedTz1Offset))) {
+          state.tz1BaseOffset = parseFloat(savedTz1Offset);
+        } else {
+          state.tz1BaseOffset = 0;
         }
         if (dom.inputTz1) dom.inputTz1.value = state.tz1Name;
       } catch (_) {}
@@ -5686,18 +5687,8 @@
       } catch (_) {}
 
       if (state.isTz1Locked) {
-        // En position fermée : la valeur par défaut est toujours la Belgique
-        state.tz1Name = 'Bel.';
-        state.tz1BaseOffset = 0;
-        state.tz1Iana = 'Europe/Brussels';
-        state.tz2Offset = state.tz2BaseOffset - state.tz1BaseOffset;
-        if (dom.inputTz1) dom.inputTz1.value = state.tz1Name;
-        renderAxesAndTicks();
-        updateMedicalAnalysis();
-        updateFlightDirectionUI();
         showTzToast(t('tz1LockClosedToast'), 3500);
       } else {
-        // En position ouverte : autoriser modification
         showTzToast(t('tz1LockOpenedToast'), 3500);
       }
       updateAxis1LockUI();
@@ -6322,9 +6313,14 @@
       snapToAxis(2, true);
     });
 
-    // Bouton d'inversion des lignes pour le vol retour
+    // Bouton d'inversion des lignes pour le vol retour (barre supérieure et cadre du graphe)
     if (dom.btnSwapLines) {
       dom.btnSwapLines.addEventListener('click', () => {
+        swapLinesForReturnFlight();
+      });
+    }
+    if (dom.btnGraphSwapLines) {
+      dom.btnGraphSwapLines.addEventListener('click', () => {
         swapLinesForReturnFlight();
       });
     }
